@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Libyan (Benghazi) Dictionary - Eastern Libyan Dialect Translator">
+    <meta name="theme-color" content="#2563eb">
+    <title>Libyan (Benghazi) Dictionary</title>
+    <style>
+        :root { 
+            --primary: #2563eb; 
+            --bg: #f8fafc; 
+            --text: #1e293b; 
+            --card-bg: white;
+            --border: #e2e8f0;
+            --shadow: rgba(0,0,0,0.1);
+            --highlight: #fef08a;
+            --secondary-text: #64748b;
+        }
+        
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --bg: #0f172a;
+            --text: #f1f5f9;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --shadow: rgba(0,0,0,0.3);
+            --highlight: #fbbf24;
+            --secondary-text: #94a3b8;
+        }
+        
+        * { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            margin: 0; 
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 { 
+            font-size: 1.5rem; 
+            margin: 0;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px var(--shadow);
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+        
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        
+        #searchBar { 
+            width: 100%; 
+            padding: 16px 45px 16px 16px; 
+            font-size: 18px; 
+            border-radius: 12px; 
+            border: 2px solid var(--border); 
+            outline: none; 
+            transition: border-color 0.2s;
+            box-sizing: border-box; 
+            position: sticky; 
+            top: 10px; 
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px var(--shadow);
+            background: var(--card-bg);
+            color: var(--text);
+        }
+        
+        #searchBar:focus { border-color: var(--primary); }
+        
+        .clear-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--secondary-text);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .clear-btn:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+        
+        .clear-btn:active {
+            transform: translateY(-50%) scale(0.9);
+        }
+        
+        .clear-btn.visible {
+            display: flex;
+        }
+        
+        .result-count { 
+            margin: 15px 5px 5px; 
+            font-size: 0.9rem; 
+            color: var(--secondary-text); 
+        }
+        
+        .card { 
+            background: var(--card-bg); 
+            border-radius: 12px; 
+            padding: 20px; 
+            margin-top: 12px;
+            box-shadow: 0 1px 3px var(--shadow); 
+            display: flex; 
+            flex-direction: column;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px var(--shadow);
+        }
+        
+        .en-row { 
+            color: var(--secondary-text); 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em; 
+            font-weight: 600; 
+        }
+        
+        .ar-row { 
+            font-size: 2rem; 
+            color: var(--text); 
+            margin: 8px 0; 
+            direction: rtl; 
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; 
+        }
+        
+        .pron-row { 
+            color: var(--primary); 
+            font-family: "SF Mono", "Menlo", monospace; 
+            font-size: 0.95rem; 
+            background: var(--bg); 
+            padding: 4px 8px; 
+            border-radius: 6px; 
+            align-self: flex-start; 
+        }
+        
+        .highlight {
+            background-color: var(--highlight);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        .footer { 
+            margin-top: 40px; 
+            text-align: center; 
+            font-size: 0.8rem; 
+            color: var(--secondary-text); 
+        }
+        
+        @media (max-width: 640px) {
+            .header {
+                flex-wrap: wrap;
+            }
+            
+            h1 {
+                font-size: 1.25rem;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+    <div class="header">
+        <h1>🇱🇾 Libyan (Benghazi) Glossary</h1>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+    <noscript>
+        <div style="background: #fee; padding: 15px; border-radius: 8px; margin-bottom: 15px; color: #c00;">
+            <strong>JavaScript Required:</strong> Please open this file in Safari browser, not the Files app viewer. 
+            Tap the share button (↑) and select "Open in Safari".
+        </div>
+    </noscript>
+    <div class="search-wrapper">
+        <input type="text" id="searchBar" placeholder="Search English or Arabic..." autofocus>
+        <button class="clear-btn" id="clearBtn" aria-label="Clear search">×</button>
+    </div>
+    <div id="count" class="result-count">Type to start searching...</div>
+    <div id="results"></div>
+    <div class="footer">Eastern Libyan Dialect</div>
+</div>
+
+<script>
+    // Wait for DOM to be ready
+    (function() {
+        // DATA SOURCE
+        const dictionary = [
+    { en: "I", ar: "انا", pron: "2 a n a" },
+    { en: "I caught a disease", ar: "مرضت", pron: "m e r e d. i t" },
+    { en: "I caught a disease", ar: "جاني مرض", pron: "j aa n i # m a r a d." },
+    { en: "a little bit", ar: "شوية", pron: "sh w a y y a" },
+    { en: "aboard", ar: "على متن", pron: "3 a l a # m i t i n" },
+    { en: "about", ar: "حوالي", pron: "7 a w aa l i" },
+    { en: "about", ar: "بالنسبة", pron: "b i l # n i s b a" },
+    { en: "about", ar: "حول", pron: "7 a w a l" },
+    { en: "about", ar: "عن", pron: "3 a n" },
+    { en: "above", ar: "فوق", pron: "f oo g" },
+    { en: "accept", ar: "قبل", pron: "g a b a l" },
+    { en: "accident", ar: "مصيبة", pron: "m u s. ii b a" },
+    { en: "accident", ar: "حادث", pron: "7 aa d i th" },
+    { en: "account", ar: "حساب", pron: "2 i 7 s aa b" },
+    { en: "across", ar: "مقابل", pron: "2 i m g aa b i l" },
+    { en: "actor", ar: "ممثل", pron: "m u m a t t i l" },
+    { en: "address", ar: "عنوان", pron: "3 i n w aa n" },
+    { en: "advice", ar: "نصيحة", pron: "n a s. ii 7 a" },
+    { en: "after", ar: "بعد", pron: "b a 3 a d" },
+    { en: "afternoon , p.m.", ar: "عشية", pron: "3 a sh i y a" },
+    { en: "again", ar: "مرة اخرى", pron: "m a r r a # kh r a" },
+    { en: "ah!", ar: "آه", pron: "2 aa h" },
+    { en: "air", ar: "هوا", pron: "h a w aa" },
+    { en: "airline", ar: "شركة الطيران", pron: "sh a r i k a t # a t. t. a y a r aa n" },
+    { en: "airline", ar: "خطوط جوية", pron: "kh o t. uu t. # j a w w i y y a" },
+    { en: "airline", ar: "طيران", pron: "t. a y a r aa n" },
+    { en: "airmail", ar: "بريد جوي", pron: "b a r ii d # j a w w i" },
+    { en: "airport", ar: "مطار", pron: "m a t. aa r" },
+    { en: "aisle", ar: "ممر", pron: "m a m a r" },
+    { en: "all", ar: "كل", pron: "k i l l" },
+    { en: "allow", ar: "خلى", pron: "kh a l l a" },
+    { en: "along", ar: "على طول", pron: "3 a l a # t. oo l" },
+    { en: "already", ar: "خلاص", pron: "kh a l aa s." },
+    { en: "already , for sure", ar: "خلاص", pron: "kh a l aa s." },
+    { en: "already , for sure", ar: "اكيد", pron: "2 a k ii d" },
+    { en: "ambulance", ar: "اسعاف", pron: "2 i s 3 a a f" },
+    { en: "american", ar: "أمريكي", pron: "2 a m r ii k i" },
+    { en: "among", ar: "بين", pron: "b a y n" },
+    { en: "amount", ar: "مبلغ", pron: "m a b l a gh" },
+    { en: "amount", ar: "قيمة", pron: "q ii m a" },
+    { en: "amount", ar: "مقدار", pron: "m i q d aa r" },
+    { en: "and", ar: "و", pron: "w a" },
+    { en: "and", ar: "حتى", pron: "7 a t t a" },
+    { en: "ankle", ar: "كراع", pron: "k r aa 3" },
+    { en: "another", ar: "آخر", pron: "2 aa kh a r" },
+    { en: "any", ar: "اي", pron: "2 a y" },
+    { en: "anything", ar: "اي حاجة", pron: "2 a y # 7 aa j a" },
+    { en: "apple", ar: "تفاح", pron: "t e f f aa 7" },
+    { en: "appointment", ar: "موعد", pron: "m a w 3 i d" },
+    { en: "appreciate", ar: "قدر", pron: "g a d d a r" },
+    { en: "april", ar: "ابريل", pron: "2 a b r ii l" },
+    { en: "area", ar: "منطقة", pron: "m a n t. i q a" },
+    { en: "arm", ar: "يد", pron: "y a d" },
+    { en: "around", ar: "جنب", pron: "j a m b" },
+    { en: "around", ar: "تلى", pron: "t a l a" },
+    { en: "arrival", ar: "وصل", pron: "w a s. a l" },
+    { en: "arrival", ar: "جا", pron: "j aa" },
+    { en: "arrival", ar: "روح", pron: "r a w w a 7" },
+    { en: "arrive", ar: "وصل", pron: "w a s. a l" },
+    { en: "arrive", ar: "جا", pron: "j aa" },
+    { en: "art", ar: "فن", pron: "f a n n" },
+    { en: "as", ar: "زي", pron: "z a y" },
+    { en: "as", ar: "كيف", pron: "k a y f" },
+    { en: "as soon as", ar: "بعد ما", pron: "b a 3 a d # m aa" },
+    { en: "ask", ar: "سأل", pron: "s a 2 a l" },
+    { en: "at", ar: "في", pron: "f ii" },
+    { en: "at", ar: "عند", pron: "3 i n d" },
+    { en: "august", ar: "اغسطس", pron: "2 a gh u s. t. u s." },
+    { en: "available", ar: "متوفر", pron: "m i t w a f f i r" },
+    { en: "available", ar: "موجود", pron: "m a w j uu d" },
+    { en: "back", ar: "لا ورا", pron: "l aa # w r a" },
+    { en: "back", ar: "وراء", pron: "w a r aa 2" },
+    { en: "bacon", ar: "لحم خنزير", pron: "l a 7 a m # kh a n z ii r" },
+    { en: "bad", ar: "سيئ", pron: "s a y y i 2" },
+    { en: "bad", ar: "معفن", pron: "m 3 a f f i n" },
+    { en: "bad", ar: "مسخ", pron: "m a s. s. i kh" },
+    { en: "bad", ar: "مش كويس", pron: "m i sh # k w a y y i s" },
+    { en: "bad", ar: "زفت", pron: "z i f t" },
+    { en: "bag", ar: "شكارة", pron: "sh k aa r a" },
+    { en: "bag", ar: "شنطة", pron: "sh a n t. a" },
+    { en: "baggage , luggage", ar: "صاكو", pron: "s a k k u w w aa t" },
+    { en: "baggage , luggage", ar: "شنطة", pron: "sh a n t. a" },
+    { en: "ball", ar: "كورة", pron: "k uu r a" },
+    { en: "bank", ar: "مصرف", pron: "m a s. r a f" },
+    { en: "bank", ar: "بنك", pron: "b a n k" },
+    { en: "bar", ar: "بار", pron: "b aa r" },
+    { en: "bath", ar: "حمام", pron: "7 a m m aa m" },
+    { en: "battery", ar: "بتارية", pron: "b a t t aa r i y y a" },
+    { en: "be", ar: "كان", pron: "k aa n" },
+    { en: "be", ar: "قاعد", pron: "g aa 3 i d" },
+    { en: "be afraid", ar: "خاف", pron: "kh aa f" },
+    { en: "beach", ar: "بحر", pron: "b a 7 a r" },
+    { en: "beach", ar: "شط", pron: "sh a t." },
+    { en: "beautiful", ar: "سمح", pron: "s i m i 7" },
+    { en: "beautiful", ar: "قنين", pron: "g n a y y i n" },
+    { en: "beautiful", ar: "جميل", pron: "j a m ii l" },
+    { en: "because", ar: "عشان", pron: "3 a sh aa n" },
+    { en: "bed", ar: "فراش", pron: "f r aa sh" },
+    { en: "bed", ar: "سرير", pron: "s i r ii r" },
+    { en: "bed", ar: "ناموسية", pron: "n aa m uu s ii y a" },
+    { en: "beef", ar: "لحم بقر", pron: "l a 7 a m # b a g a r" },
+    { en: "beer", ar: "خمر", pron: "kh a m i r" },
+    { en: "before", ar: "قبل", pron: "g a b i l" },
+    { en: "behind", ar: "ورا", pron: "w a r a" },
+    { en: "believe", ar: "اعتقد", pron: "2 a 3 t a q a d" },
+    { en: "believe", ar: "صدق", pron: "s. a d d a g" },
+    { en: "bellboy", ar: "عامل", pron: "3 aa m i l" },
+    { en: "belt", ar: "سير", pron: "s a y r" },
+    { en: "beside", ar: "تلا", pron: "t a l a" },
+    { en: "beside", ar: "جنب", pron: "j a n b" },
+    { en: "best , better", ar: "احسن", pron: "2 a 7 s a n" },
+    { en: "best , better", ar: "افضل", pron: "2 a f d. a l" },
+    { en: "bet", ar: "راهن", pron: "r aa h i n" },
+    { en: "between", ar: "ما بين", pron: "m aa # b ee n" },
+    { en: "between", ar: "بين", pron: "b a y n" },
+    { en: "biggest , bigger", ar: "اكبر", pron: "2 a k b a r" },
+    { en: "bill", ar: "فاتورة", pron: "f aa t uu r a" },
+    { en: "billionth", ar: "البليون", pron: "2 i l b i l y oo n" },
+    { en: "black", ar: "اكحل", pron: "2 a k 7 a l" },
+    { en: "black", ar: "اسود", pron: "2 a s w a d" },
+    { en: "blanket", ar: "بطانية", pron: "b a t. t. aa n i y y a" },
+    { en: "blouse", ar: "بلوزة", pron: "b l uu z a" },
+    { en: "blouse", ar: "سورية", pron: "s uu r ii y a" },
+    { en: "blue", ar: "ازرق", pron: "2 a z r a g" },
+    { en: "blue", ar: "سماوي", pron: "s a m aa w i" },
+    { en: "boarding", ar: "صعود", pron: "s. u 3 oo d" },
+    { en: "boarding", ar: "ركوب", pron: "r u k oo b" },
+    { en: "boat", ar: "قارب", pron: "q aa r i b" },
+    { en: "book", ar: "كتاب", pron: "k i t aa b" },
+    { en: "borrow", ar: "تدين", pron: "t d a y y i n" },
+    { en: "borrow", ar: "استعار", pron: "2 i s t i 3 aa r" },
+    { en: "bottle", ar: "شيشة جزاز", pron: "sh ii sh i t # g a z aa z" },
+    { en: "bottle", ar: "شيشة", pron: "sh ii sh a" },
+    { en: "bound to", ar: "متجه الى", pron: "m e t t a j i h # 2 i l a" },
+    { en: "box", ar: "صندوق", pron: "s. u n d uu g" },
+    { en: "box", ar: "باكو", pron: "b aa k k u" },
+    { en: "bread", ar: "خبزة", pron: "kh u b z a" },
+    { en: "break", ar: "كسر", pron: "k a s s a r" },
+    { en: "breakfast", ar: "فطور", pron: "f u t. uu r" },
+    { en: "bridge", ar: "كوبري", pron: "k uu b r i" },
+    { en: "bridge", ar: "جسر", pron: "j i s i r" },
+    { en: "bring", ar: "جاب", pron: "j aa b" },
+    { en: "budget", ar: "ميزانية", pron: "m ii z aa n i y y a" },
+    { en: "building", ar: "عمارة", pron: "3 i m aa r a" },
+    { en: "building", ar: "مبنى", pron: "m a b n a" },
+    { en: "bus", ar: "حافلة", pron: "7 aa f i l a" },
+    { en: "bus", ar: "باص", pron: "b aa s." },
+    { en: "business", ar: "خدمة", pron: "kh i d m a" },
+    { en: "business", ar: "عمل", pron: "3 a m a l" },
+    { en: "business", ar: "شغل", pron: "sh i gh i l" },
+    { en: "but", ar: "لكن", pron: "l aa k i n" },
+    { en: "butter", ar: "زبدة", pron: "z i b d a" },
+    { en: "button", ar: "بطمة", pron: "b i t. m a" },
+    { en: "buy", ar: "شرى", pron: "sh a r aa" },
+    { en: "by", ar: "ب", pron: "b i" },
+    { en: "by the way", ar: "على العموم", pron: "3 a l a # l 3 u m uu m" },
+    { en: "by the way", ar: "على فكرة", pron: "3 a l a # f i k r a" },
+    { en: "cake", ar: "تورتة", pron: "t oo r t a" },
+    { en: "cake", ar: "كيكة", pron: "k a y k a" },
+    { en: "call", ar: "مكالمة", pron: "m o k aa l a m a" },
+    { en: "call", ar: "اتصال", pron: "2 i t t i s. aa l" },
+    { en: "call", ar: "اتصل", pron: "2 i t. t. e s. a l." },
+    { en: "call", ar: "كلم", pron: "k a l l a m" },
+    { en: "calling", ar: "مكالمة", pron: "m u k aa l a m a" },
+    { en: "camera", ar: "كاميرا", pron: "k aa m ii r a" },
+    { en: "can , be able to", ar: "قدر", pron: "g a d a r" },
+    { en: "cancel", ar: "لغى", pron: "l a gh a" },
+    { en: "cancellation", ar: "توقيف", pron: "t a w g ii f" },
+    { en: "cancellation", ar: "الغاء", pron: "2 i l gh aa 2" },
+    { en: "car", ar: "كرهبة", pron: "k a r h a b a" },
+    { en: "car", ar: "سيارة", pron: "s a y aa r a" },
+    { en: "card", ar: "بطاقة", pron: "b t. aa q a" },
+    { en: "card", ar: "كارطة", pron: "k aa r t. a" },
+    { en: "carry", ar: "شمر", pron: "sh a m a r" },
+    { en: "cart", ar: "كروسة", pron: "k a r uu s a" },
+    { en: "case", ar: "حالة", pron: "7 aa l a" },
+    { en: "cash a check", ar: "صرف شيك", pron: "s. a r. r. a f # sh e y k" },
+    { en: "catch , hold", ar: "شد", pron: "sh a d" },
+    { en: "catch , hold", ar: "مسك", pron: "m a s a k" },
+    { en: "cent", ar: "سنت", pron: "s i n t" },
+    { en: "center", ar: "مركز", pron: "m a r k a z" },
+    { en: "centimeter", ar: "سانتي", pron: "s. aa n t i" },
+    { en: "certainly", ar: "طبعا", pron: "t. a b 3 a n" },
+    { en: "certainly", ar: "اكيد", pron: "2 a k ii d" },
+    { en: "certainly", ar: "بالتأكيد", pron: "b i l t a 2 k ii d" },
+    { en: "certificate", ar: "دبلوم", pron: "d i b l uu m" },
+    { en: "certificate", ar: "شهادة", pron: "sh a h aa d a" },
+    { en: "chair", ar: "كرسي", pron: "k i r s i" },
+    { en: "change", ar: "غير", pron: "gh a y y a r" },
+    { en: "change", ar: "بدل", pron: "b a d d a l" },
+    { en: "change", ar: "تبديل", pron: "t a b d ii l" },
+    { en: "change", ar: "صرف", pron: "s. a r i f" },
+    { en: "changing", ar: "تغيير", pron: "t a gh y ii r" },
+    { en: "changing", ar: "تبديل", pron: "t a b d ii l" },
+    { en: "charges", ar: "تكاليف", pron: "t a k a l ii f" },
+    { en: "charges", ar: "رسوم", pron: "r o s uu m" },
+    { en: "cheapest , cheaper", ar: "ارخص", pron: "2 a r kh a s." },
+    { en: "check", ar: "فحص", pron: "f a 7 a s." },
+    { en: "check", ar: "شيك", pron: "sh a y y a k" },
+    { en: "check", ar: "شافها اخرى", pron: "sh aa f h a # 2 i kh r a" },
+    { en: "cheese", ar: "جبنة", pron: "j i b n a" },
+    { en: "chicken", ar: "دجاج", pron: "d j aa j" },
+    { en: "child", ar: "عيل", pron: "3 a y y i l" },
+    { en: "child", ar: "طفل", pron: "t. i f i l" },
+    { en: "child", ar: "فرخ", pron: "f a r kh" },
+    { en: "chinese", ar: "صيني", pron: "s. ii n i" },
+    { en: "cigarette", ar: "سبسي", pron: "s i b s i" },
+    { en: "city , town", ar: "مدينة", pron: "m a d ii n a" },
+    { en: "class", ar: "طبقة", pron: "t. a b a q a" },
+    { en: "class", ar: "مستوى", pron: "m u s t a w a" },
+    { en: "clean", ar: "نظيف", pron: "n a d. ii f" },
+    { en: "clean", ar: "مغسول", pron: "m a gh s uu l" },
+    { en: "clothes", ar: "دبش", pron: "d a b a sh" },
+    { en: "club", ar: "نادي", pron: "n aa d i" },
+    { en: "club", ar: "جمعية", pron: "j a m 3 i y y a" },
+    { en: "coat", ar: "جاكه", pron: "j aa k a" },
+    { en: "coat", ar: "كبوط", pron: "k a b b uu t." },
+    { en: "cocktail", ar: "مشكل", pron: "m sh a k k i l" },
+    { en: "cocktail", ar: "كوكتيل", pron: "k o k t ee l" },
+    { en: "coffee", ar: "قهوة", pron: "g a h w a" },
+    { en: "cold", ar: "صقع", pron: "s. a g a 3" },
+    { en: "cold", ar: "مصقع", pron: "m s. a g a 3" },
+    { en: "color", ar: "لون", pron: "l a w n" },
+    { en: "come", ar: "جا", pron: "j aa" },
+    { en: "come", ar: "حضر", pron: "7 a d. a r" },
+    { en: "company", ar: "شركة", pron: "sh a r i k a" },
+    { en: "completely , perfectly", ar: "كله", pron: "k i l l a" },
+    { en: "completely , perfectly", ar: "تماما", pron: "t a m aa m a n" },
+    { en: "conference", ar: "مؤتمر", pron: "m u 2 a t a m a r" },
+    { en: "contact lens", ar: "عدسة", pron: "3 a d a s a" },
+    { en: "contract", ar: "عقد", pron: "3 a q i d" },
+    { en: "copy", ar: "نسخة", pron: "n i s kh a" },
+    { en: "corner", ar: "حاشية", pron: "7 aa sh i y a" },
+    { en: "corner", ar: "تركينة", pron: "t i r k ii n a" },
+    { en: "cost", ar: "كلف", pron: "k a l l a f" },
+    { en: "cotton", ar: "قطن", pron: "g i t. i n" },
+    { en: "could you ... ?", ar: "تقدر", pron: "t a g d a r" },
+    { en: "counter", ar: "مسطبة", pron: "m a s t. a b a" },
+    { en: "counter", ar: "طاولة", pron: "t. a w l a" },
+    { en: "country", ar: "بلاد", pron: "b l aa d" },
+    { en: "coupon", ar: "كُوبُون", pron: "k o b oo n" },
+    { en: "court", ar: "ملعب", pron: "m a l 3 a b" },
+    { en: "cream", ar: "قشطة", pron: "q i sh t. a" },
+    { en: "cream", ar: "كريما", pron: "k r ii m a" },
+    { en: "credit", ar: "بطاقة ائتمان", pron: "b i t. aa q a t # i 2 t i m aa n" },
+    { en: "cup", ar: "فنجان", pron: "f i n j aa n" },
+    { en: "cup", ar: "كباية", pron: "k i b b aa y a" },
+    { en: "cup", ar: "طاسة", pron: "t. aa s a" },
+    { en: "customer", ar: "زبون", pron: "z b uu n" },
+    { en: "customs", ar: "الجمارك", pron: "2 a j j a m aa r i k" },
+    { en: "darn", ar: "يا الله", pron: "y aa # 2 a l. l. aa h" },
+    { en: "darn", ar: "لعنة", pron: "l a 3 n a" },
+    { en: "date", ar: "تاريخ", pron: "t aa r ii kh" },
+    { en: "daughter", ar: "بنت", pron: "b i n t" },
+    { en: "daughter", ar: "بنية", pron: "b n a y y a" },
+    { en: "day", ar: "يوم", pron: "y oo m" },
+    { en: "december", ar: "ديسمبر", pron: "d ii s a m b i r" },
+    { en: "decide", ar: "قرر", pron: "q a r r a r" },
+    { en: "declare", ar: "اعلن", pron: "2 a 3 l a n" },
+    { en: "delicious", ar: "حلو", pron: "7 e l o" },
+    { en: "delicious", ar: "لطيف", pron: "l a t. ii f" },
+    { en: "department", ar: "قسم", pron: "q i s i m" },
+    { en: "department", ar: "فرع", pron: "f a r a 3" },
+    { en: "departure", ar: "مغادرة", pron: "m u gh aa d a r a" },
+    { en: "depend", ar: "اعتمد على", pron: "2 e 3 t a m a d # 3 a l a" },
+    { en: "dessert", ar: "حلو", pron: "7 i l u" },
+    { en: "dessert", ar: "حلى", pron: "7 a l a" },
+    { en: "dessert", ar: "حلويات", pron: "7 a l a w i y aa t" },
+    { en: "detail", ar: "تفاصيل", pron: "t a f aa s. ii l" },
+    { en: "diarrhea", ar: "اسهال", pron: "2 i s h aa l" },
+    { en: "did not", ar: "ما", pron: "m aa" },
+    { en: "different", ar: "مختلف", pron: "m u kh t a l i f" },
+    { en: "dinner", ar: "عشاء", pron: "3 a sh aa 2" },
+    { en: "direction", ar: "اتجاه", pron: "2 i t t i j aa h" },
+    { en: "direction", ar: "جيهة", pron: "j ii h a" },
+    { en: "discount", ar: "تخفيض", pron: "t a kh f ii d." },
+    { en: "dish", ar: "قصعة", pron: "g a s. 3 a" },
+    { en: "dish", ar: "تبسي", pron: "t i b s i" },
+    { en: "distance", ar: "مسافة", pron: "m a s aa f a" },
+    { en: "distance", ar: "بعد", pron: "b u 3 d" },
+    { en: "do", ar: "دير", pron: "d ii r" },
+    { en: "do", ar: "دار", pron: "d aa r" },
+    { en: "do you mind", ar: "لو سمحت", pron: "l o w # s a m a 7 t" },
+    { en: "do you mind", ar: "من فضلك", pron: "m i n # f a d. l a k" },
+    { en: "doctor", ar: "طبيب", pron: "t. a b ii b" },
+    { en: "doctor", ar: "دكتور", pron: "d a k t oo r" },
+    { en: "dog", ar: "كلب", pron: "k a l i b" },
+    { en: "dollar", ar: "دولار", pron: "d uu l aa r" },
+    { en: "door", ar: "باب", pron: "b aa b" },
+    { en: "double", ar: "دبل", pron: "d a b i l" },
+    { en: "double", ar: "اثنين", pron: "2 i th n a y n" },
+    { en: "down", ar: "تحت", pron: "t i 7 i t" },
+    { en: "dress", ar: "قفطان", pron: "g u f t. aa n" },
+    { en: "drink", ar: "شرب", pron: "sh a r a b" },
+    { en: "drink", ar: "مشروب", pron: "m a sh r uu b" },
+    { en: "driver", ar: "سواق", pron: "s a w w aa g" },
+    { en: "driver 's license", ar: "رخصة", pron: "r i kh s. a" },
+    { en: "drop", ar: "طاح", pron: "t. aa 7" },
+    { en: "dry", ar: "ناشف", pron: "n aa sh i f" },
+    { en: "dry", ar: "جاف", pron: "j aa f" },
+    { en: "during", ar: "اثناء", pron: "2 a th n aa 2" },
+    { en: "during", ar: "خلال", pron: "kh a l aa l" },
+    { en: "during", ar: "على بين", pron: "3 a l a # b a y n" },
+    { en: "duty-free", ar: "من غير جمارك", pron: "m i n # gh a y r # j a m aa r i k" },
+    { en: "each", ar: "كل", pron: "k i l" },
+    { en: "ear", ar: "وذن", pron: "w i dh i n" },
+    { en: "earphone", ar: "سماعة", pron: "s a m m aa 3 a" },
+    { en: "eat", ar: "اكل", pron: "2 aa k i l" },
+    { en: "eat", ar: "كلا", pron: "k l a" },
+    { en: "egg", ar: "دحي", pron: "d a 7 i" },
+    { en: "eight", ar: "ثمانية", pron: "t a m aa n y a" },
+    { en: "eighteen", ar: "ثمانتعش", pron: "t a m a n t. aa sh" },
+    { en: "eighteenth", ar: "الثامن عشر", pron: "2 i t t aa m i n # 3 a sh a r" },
+    { en: "eighth", ar: "الثامن", pron: "2 i t t aa m i n" },
+    { en: "eightieth", ar: "الثمانين", pron: "2 i t t a m a n ii n" },
+    { en: "eighty", ar: "ثمانين", pron: "t a m aa n ii n" },
+    { en: "elevator", ar: "أسنسير", pron: "2 a s. a n s. ee r" },
+    { en: "eleven", ar: "احدعش", pron: "2 i 7 d aa sh" },
+    { en: "eleventh", ar: "الحادعش", pron: "2 i l 7 aa d i sh" },
+    { en: "eleventh", ar: "الحدعش", pron: "2 i l 7 i d aa sh" },
+    { en: "emergency", ar: "ضروري", pron: "d. a r uu r i" },
+    { en: "emergency", ar: "الطوارئ", pron: "2 a t. t. a w aa r e 2" },
+    { en: "emergency", ar: "طارئ", pron: "2 i m e r j e n s i" },
+    { en: "end", ar: "نهاية", pron: "n i h aa y a" },
+    { en: "end", ar: "حد", pron: "7 a d" },
+    { en: "end", ar: "كمل", pron: "k a m m a l" },
+    { en: "english", ar: "إنقليزي", pron: "2 i n g i l ii z i" },
+    { en: "enjoy", ar: "انبسط", pron: "2 i n b a s a t." },
+    { en: "enjoy", ar: "تمتع", pron: "t m a t t a 3" },
+    { en: "enough", ar: "بس", pron: "b a s s" },
+    { en: "enough", ar: "خلاص", pron: "kh a l aa s." },
+    { en: "entering", ar: "دخول", pron: "d u kh uu l" },
+    { en: "entrance", ar: "مدخل", pron: "m a d kh a l" },
+    { en: "entrance", ar: "باب رئيسي", pron: "b aa b # r a 2 ii s i" },
+    { en: "even", ar: "حتى", pron: "7 a t t a" },
+    { en: "every", ar: "كل", pron: "k i l" },
+    { en: "excellent", ar: "كويس", pron: "k w a y i s" },
+    { en: "excellent", ar: "ممتاز", pron: "m u m t aa z" },
+    { en: "except", ar: "الا", pron: "2 i l l a" },
+    { en: "exchange", ar: "تبديل", pron: "t a b d ii l" },
+    { en: "exchange", ar: "صرف", pron: "s. a r e f" },
+    { en: "exchange", ar: "غير", pron: "gh a y y a r" },
+    { en: "exchange", ar: "بدل", pron: "b a d d a l" },
+    { en: "excuse me", ar: "عفوا", pron: "3 a f w a n" },
+    { en: "exit", ar: "طلعة", pron: "t. a l 3 a" },
+    { en: "expensive", ar: "غالي", pron: "gh aa l i" },
+    { en: "explain", ar: "فسر", pron: "f a s s a r" },
+    { en: "explain", ar: "شرح", pron: "sh a r a 7" },
+    { en: "express", ar: "بسرعة", pron: "b s i r 3 a" },
+    { en: "express", ar: "سريع", pron: "s a r ii 3" },
+    { en: "extra", ar: "زيادة", pron: "z i y aa d a" },
+    { en: "eye", ar: "عين", pron: "3 a y n" },
+    { en: "family", ar: "عيلة", pron: "3 e y l a" },
+    { en: "family", ar: "اهل", pron: "2 a h i l" },
+    { en: "family", ar: "اسرة", pron: "2 u s r a" },
+    { en: "famous", ar: "مشهور", pron: "m a sh h uu r" },
+    { en: "far", ar: "بعيد", pron: "b i 3 ii d" },
+    { en: "fare", ar: "اجرة", pron: "2 u j r a" },
+    { en: "farewell", ar: "مع السلامة", pron: "m a 3 a # s s a l aa m a" },
+    { en: "fashion", ar: "ازياء", pron: "2 a z y aa 2" },
+    { en: "fashion", ar: "موضة", pron: "m oo d. a" },
+    { en: "father", ar: "اب", pron: "2 a b" },
+    { en: "father", ar: "باتي", pron: "b aa t i" },
+    { en: "fax", ar: "فاكس", pron: "f aa k i s" },
+    { en: "february", ar: "فبراير", pron: "f a b r aa y i r" },
+    { en: "feel", ar: "شعر", pron: "sh a 3 a r" },
+    { en: "feel", ar: "احساس", pron: "2 i 7 s aa s" },
+    { en: "fever", ar: "حرارة", pron: "7 a r aa r a" },
+    { en: "few", ar: "شوية", pron: "sh w a y y a" },
+    { en: "few", ar: "بعض", pron: "b a 3 a d." },
+    { en: "fifteen", ar: "خمستعش", pron: "kh a m i s t. aa sh" },
+    { en: "fifteenth", ar: "خامس عشر", pron: "kh aa m i s # 3 a sh i r" },
+    { en: "fifth", ar: "الخامس", pron: "2 i l kh aa m i s" },
+    { en: "fiftieth", ar: "الخمسين", pron: "2 i l kh a m s ii n" },
+    { en: "fifty", ar: "خمسين", pron: "kh a m s ii n" },
+    { en: "fill", ar: "عبا", pron: "3 a b b a" },
+    { en: "fill", ar: "ملا", pron: "m a l l a" },
+    { en: "find", ar: "لقى", pron: "l a g a" },
+    { en: "finish", ar: "انتهى", pron: "2 i n t a h a" },
+    { en: "finish", ar: "كمل", pron: "k a m a l" },
+    { en: "first", ar: "الاول", pron: "2 a l 2 a w w a l" },
+    { en: "fish", ar: "حوت", pron: "7 uu t" },
+    { en: "fishing", ar: "صيد سمك", pron: "s. ii d # s a m a k" },
+    { en: "fishing", ar: "صيد", pron: "s. ii d" },
+    { en: "five", ar: "خمسة", pron: "kh a m s a" },
+    { en: "flight", ar: "رحلة", pron: "r i 7 l a" },
+    { en: "floor", ar: "دور", pron: "d oo r" },
+    { en: "floor", ar: "طابق", pron: "t. aa b i q" },
+    { en: "flu", ar: "إِنْفلُوَنْزا", pron: "2 i n f l u w a n z a" },
+    { en: "follow", ar: "تبع", pron: "t a b i 3" },
+    { en: "follow", ar: "لحق", pron: "l a 7 a g" },
+    { en: "food", ar: "ماكلة", pron: "m aa k l a" },
+    { en: "food", ar: "طعام", pron: "t. a 3 aa m" },
+    { en: "food", ar: "اكل", pron: "2 a k i l" },
+    { en: "food", ar: "اكال", pron: "2 o k aa l" },
+    { en: "foot", ar: "كراع", pron: "k r aa 3" },
+    { en: "for", ar: "لمدة", pron: "2 i l m e d d a" },
+    { en: "for", ar: "ل", pron: "l e" },
+    { en: "foreign", ar: "غريب", pron: "gh a r ii b" },
+    { en: "foreign", ar: "اجنبي", pron: "2 a j n a b i" },
+    { en: "foreign", ar: "براني", pron: "b a r r aa n i" },
+    { en: "forget", ar: "نسى", pron: "n a s a" },
+    { en: "fork", ar: "فرقيطة", pron: "f u r g ee t. a" },
+    { en: "fork", ar: "شوكة", pron: "sh a w k a" },
+    { en: "form", ar: "استمارة", pron: "2 i s t i m aa r a" },
+    { en: "fortieth", ar: "الاربعين", pron: "2 i l a r b a 3 ii n" },
+    { en: "forty", ar: "اربعين", pron: "2 a r b a 3 ii n" },
+    { en: "four", ar: "اربعة", pron: "2 a r b a 3 a" },
+    { en: "fourteen", ar: "اربعتعش", pron: "2 a r b a 3 t. aa sh" },
+    { en: "fourteenth", ar: "الرابع عشر", pron: "2 i r r aa b i 3 # 3 a sh a r" },
+    { en: "fourth", ar: "الرابع", pron: "2 i r r aa b i 3" },
+    { en: "free", ar: "فاضي", pron: "f aa d. i" },
+    { en: "french", ar: "فرنساوى", pron: "f a r a n s aa w i" },
+    { en: "fresh", ar: "طازة", pron: "t. aa z a" },
+    { en: "friday", ar: "الجمعة", pron: "2 a l j u m 3 a" },
+    { en: "friend", ar: "صاحب", pron: "s. aa 7 i b" },
+    { en: "from", ar: "من", pron: "m i n" },
+    { en: "front", ar: "امامي", pron: "2 a m aa m i" },
+    { en: "front", ar: "قدام", pron: "g i d aa m" },
+    { en: "fruit", ar: "فاكهة", pron: "f aa k i h a" },
+    { en: "fruit", ar: "فواكه", pron: "f a w aa k i h" },
+    { en: "full", ar: "كامل", pron: "k aa m i l" },
+    { en: "full", ar: "مليان", pron: "m a l y aa n" },
+    { en: "game", ar: "لعبة", pron: "l i 3 b a" },
+    { en: "game", ar: "مبارة", pron: "m u b aa r a" },
+    { en: "game", ar: "مباراة", pron: "m u b a r aa" },
+    { en: "garden", ar: "حديقة", pron: "7 a d ii q a" },
+    { en: "garden", ar: "جنان", pron: "j n aa n" },
+    { en: "gas", ar: "غاز", pron: "gh aa z" },
+    { en: "gate", ar: "بوابة", pron: "b a w w aa b a" },
+    { en: "get off", ar: "نزل", pron: "n e z a l" },
+    { en: "get up", ar: "صبي", pron: "s. a b b i" },
+    { en: "get up", ar: "ناض", pron: "n aa d." },
+    { en: "getting", ar: "تحصيل", pron: "t a 7 s. ii l" },
+    { en: "gift", ar: "هدية", pron: "h a d i y y a" },
+    { en: "girl", ar: "بنية", pron: "b n a y y a" },
+    { en: "girl", ar: "بنت", pron: "b i n t" },
+    { en: "give", ar: "عطى", pron: "3 a t. a" },
+    { en: "glass", ar: "قزاز", pron: "g i z aa z" },
+    { en: "glass", ar: "كباية", pron: "k a b b aa y a" },
+    { en: "go", ar: "مشى", pron: "m a sh a" },
+    { en: "go out", ar: "طلع", pron: "t. a l a 3" },
+    { en: "go straight", ar: "مشى دغري", pron: "m e sh aa # d e gh r i" },
+    { en: "go through , cross", ar: "قص", pron: "g a s. s." },
+    { en: "going", ar: "مشى", pron: "m a sh a" },
+    { en: "going", ar: "عدى", pron: "3 a d d a" },
+    { en: "golf", ar: "جولف", pron: "j o l f" },
+    { en: "good", ar: "باهي", pron: "b aa h i" },
+    { en: "good", ar: "تمام", pron: "t a m aa m" },
+    { en: "good", ar: "كويس", pron: "k w a y y i s" },
+    { en: "good evening", ar: "مساء الخير", pron: "m a s aa 2 # a l kh a y r" },
+    { en: "good evening", ar: "مساء النور", pron: "m a s aa 2 # a l n oo r" },
+    { en: "great", ar: "مهم", pron: "m u h i m" },
+    { en: "great", ar: "عظيم", pron: "3 a dh. ii m" },
+    { en: "green", ar: "خضر", pron: "kh a d. r" },
+    { en: "group , set", ar: "جماعة", pron: "j a m aa 3 a" },
+    { en: "group , set", ar: "مجموعة", pron: "m a j m uu 3 a" },
+    { en: "guide", ar: "دليل", pron: "d a l ii l" },
+    { en: "hair", ar: "شعر", pron: "sh a 3 r" },
+    { en: "half", ar: "نص", pron: "n u s. s." },
+    { en: "ham", ar: "لحم خنزير", pron: "l a 7 a m # kh a n z ii r" },
+    { en: "hand", ar: "يد", pron: "y a d" },
+    { en: "happen", ar: "صار", pron: "s. aa r" },
+    { en: "happy", ar: "مبسوط", pron: "m a b s uu t." },
+    { en: "happy", ar: "فرحان", pron: "f a r 7 aa n" },
+    { en: "hat", ar: "طاقية", pron: "t. aa g i y y a" },
+    { en: "have", ar: "عند", pron: "3 i n d" },
+    { en: "have", ar: "اضطر", pron: "2 i t. t. a r" },
+    { en: "have , get", ar: "حصل", pron: "7 a s. s. a l" },
+    { en: "have , get", ar: "عند", pron: "3 i n d" },
+    { en: "he , it", ar: "هو", pron: "h uu" },
+    { en: "headache", ar: "صداع", pron: "s. u d aa 3" },
+    { en: "health", ar: "صحة", pron: "s. a 7 7 a" },
+    { en: "hear", ar: "سمع", pron: "s e m a 3" },
+    { en: "hello", ar: "خيرات", pron: "kh a y r aa t" },
+    { en: "hello", ar: "مرحبتين", pron: "m a r 7 a b t a y n" },
+    { en: "hello", ar: "مرحبا", pron: "m a r 7 a b a" },
+    { en: "hello", ar: "خير", pron: "kh a y r" },
+    { en: "hello", ar: "اهلين", pron: "2 a h l ii n" },
+    { en: "hello", ar: "اهلا", pron: "2 a h l a n" },
+    { en: "help", ar: "مساعدة", pron: "m o s aa 3 d a" },
+    { en: "help", ar: "تعاون", pron: "t a 3 aa w i n" },
+    { en: "help", ar: "ساعد", pron: "s aa 3 a d" },
+    { en: "help", ar: "عاون", pron: "3 aa w a n" },
+    { en: "her", ar: "ها", pron: "h a" },
+    { en: "here", ar: "هنا", pron: "h a n a" },
+    { en: "here he is", ar: "اهوه", pron: "2 a h w a h" },
+    { en: "here she is", ar: "اهي", pron: "2 a h y a" },
+    { en: "hers", ar: "لها", pron: "l a h aa" },
+    { en: "herself", ar: "ها", pron: "h aa" },
+    { en: "hey", ar: "هي", pron: "h a y" },
+    { en: "hey", ar: "يا", pron: "y aa" },
+    { en: "high", ar: "عالي", pron: "3 aa l i" },
+    { en: "him", ar: "ه", pron: "h" },
+    { en: "himself", ar: "نفسه", pron: "n a f s a h" },
+    { en: "his", ar: "له", pron: "l a h" },
+    { en: "his", ar: "ه", pron: "h" },
+    { en: "history", ar: "تاريخ", pron: "t aa r ii kh" },
+    { en: "hobby", ar: "هواية", pron: "h i w aa y a" },
+    { en: "hope", ar: "تمنى", pron: "t a m a n n a" },
+    { en: "hospital", ar: "سبيتار", pron: "s b ee t aa r" },
+    { en: "hospital", ar: "مستشفى", pron: "m u s t a sh f a" },
+    { en: "hot", ar: "ساخن", pron: "s aa kh i n" },
+    { en: "hot", ar: "حامي", pron: "7 aa m i" },
+    { en: "hotel", ar: "فندق", pron: "f u n d u g" },
+    { en: "hotel", ar: "هوتيل", pron: "h uu t ii l" },
+    { en: "hour", ar: "ساعة", pron: "s aa 3 a" },
+    { en: "house", ar: "حوش", pron: "7 a w sh" },
+    { en: "how", ar: "كيف", pron: "k ee f" },
+    { en: "how much", ar: "بيش", pron: "b a y sh" },
+    { en: "how much", ar: "كم", pron: "k a m" },
+    { en: "how much", ar: "بكم", pron: "2 i b k a m" },
+    { en: "hundred thousandth", ar: "المية الف", pron: "2 i l m i y y e t # 2 a l i f" },
+    { en: "hundredth", ar: "المية", pron: "2 i l m i y y a" },
+    { en: "ice", ar: "ثلج", pron: "t i l i j" },
+    { en: "idea", ar: "فكرة", pron: "f i k r a" },
+    { en: "if", ar: "لو", pron: "l o" },
+    { en: "if", ar: "اذا", pron: "2 i dh a" },
+    { en: "immigration", ar: "هجرة", pron: "h i j r a" },
+    { en: "important", ar: "مهم", pron: "m u h i m" },
+    { en: "important", ar: "ضروري", pron: "d. a r uu r i" },
+    { en: "in , into", ar: "في", pron: "f ii" },
+    { en: "in front", ar: "قدام", pron: "g i d aa m" },
+    { en: "inch", ar: "إنش", pron: "2 i n sh" },
+    { en: "include", ar: "خشش", pron: "kh a sh sh a sh" },
+    { en: "information", ar: "معلومة", pron: "m a 3 l uu m a" },
+    { en: "information", ar: "معلومات", pron: "m a 3 l uu m a t" },
+    { en: "inside", ar: "جوا", pron: "j a w w a" },
+    { en: "insurance", ar: "تأمين", pron: "t a 2 m ii n" },
+    { en: "interesting", ar: "حلو", pron: "7 i l u" },
+    { en: "international", ar: "دولي", pron: "d a w l i" },
+    { en: "international", ar: "عالمي", pron: "3 aa l i m i" },
+    { en: "invite", ar: "عزم", pron: "3 a z a m" },
+    { en: "iron", ar: "حداد", pron: "7 a d d aa d" },
+    { en: "is ... true ?", ar: "هل", pron: "h a l" },
+    { en: "is ... true ?", ar: "زعمك", pron: "2 i z 3 a m a k" },
+    { en: "island", ar: "جزيرة", pron: "j a z ii r a" },
+    { en: "italian", ar: "إيطلياني", pron: "2 i t. e l y aa n i" },
+    { en: "jacket", ar: "جاكة", pron: "j aa k a" },
+    { en: "january", ar: "يناير", pron: "y a n aa y i r" },
+    { en: "japanese", ar: "ياباني", pron: "y aa b aa n i" },
+    { en: "join", ar: "انضم", pron: "2 i n d. a m" },
+    { en: "juice", ar: "عصير", pron: "3 a s. ii r" },
+    { en: "july", ar: "يوليو", pron: "y uu l y o" },
+    { en: "june", ar: "يونيو", pron: "y uu n y o" },
+    { en: "just , only", ar: "فقط", pron: "f a q a t." },
+    { en: "just , only", ar: "بس", pron: "b a s s" },
+    { en: "keep", ar: "خلى", pron: "kh a l l a" },
+    { en: "key", ar: "مفتاح", pron: "m i f t aa 7" },
+    { en: "kind", ar: "نوع", pron: "n uu 3" },
+    { en: "kind", ar: "نوعية", pron: "n oo 3 i y y a" },
+    { en: "knife", ar: "موس", pron: "m oo s" },
+    { en: "know", ar: "عرف", pron: "3 a r a f" },
+    { en: "lady", ar: "مرة", pron: "m a r a" },
+    { en: "lady", ar: "ولية", pron: "w i l ii y a" },
+    { en: "language", ar: "لغة", pron: "l u gh a" },
+    { en: "large", ar: "كبير", pron: "k a b ii r" },
+    { en: "largest , larger", ar: "اكبر", pron: "2 a k b a r" },
+    { en: "largest , larger", ar: "اوسع", pron: "2 a w s a 3" },
+    { en: "last", ar: "اخير", pron: "2 a kh ii r" },
+    { en: "last", ar: "آخر", pron: "2 aa kh i r" },
+    { en: "late", ar: "متأخر", pron: "m i t 2 a kh kh e r" },
+    { en: "late", ar: "معطل", pron: "2 i m 3 a t. t. i l" },
+    { en: "later", ar: "بعدين", pron: "b a 3 d a y n" },
+    { en: "latest", ar: "اخير", pron: "2 a kh ii r" },
+    { en: "latest", ar: "آخر", pron: "2 aa kh i r" },
+    { en: "laundry", ar: "غسيل", pron: "gh a s ii l" },
+    { en: "least , less", ar: "اقل", pron: "2 a q a l" },
+    { en: "leather", ar: "جلد", pron: "j i l d" },
+    { en: "leave", ar: "سيب", pron: "s a y y i b" },
+    { en: "leave", ar: "مشى", pron: "m a sh a" },
+    { en: "leave", ar: "طلع", pron: "t. a l a 3" },
+    { en: "leave", ar: "عدى", pron: "3 a d d a" },
+    { en: "left", ar: "شمال", pron: "sh i m aa l" },
+    { en: "lend", ar: "دين", pron: "d a y y a n" },
+    { en: "lend", ar: "سلف", pron: "s a l l a f" },
+    { en: "length", ar: "طول", pron: "t. uu l" },
+    { en: "lens", ar: "عدسة", pron: "3 a d a s a" },
+    { en: "lesson", ar: "درس", pron: "d a r s" },
+    { en: "let", ar: "خلي", pron: "kh a l l i" },
+    { en: "let 's go", ar: "يالله", pron: "y a l. l. a" },
+    { en: "let 's go", ar: "هيا", pron: "h a y y a" },
+    { en: "letter", ar: "رسالة", pron: "r i s aa l a" },
+    { en: "lettuce", ar: "خس", pron: "kh a s s" },
+    { en: "life", ar: "عيشة", pron: "3 ii sh a" },
+    { en: "life", ar: "حياة", pron: "7 a y aa" },
+    { en: "light", ar: "خفيف", pron: "kh a f ii f" },
+    { en: "like", ar: "حب", pron: "7 i b" },
+    { en: "like", ar: "زي", pron: "z a y" },
+    { en: "like", ar: "كيف", pron: "k a y f" },
+    { en: "line", ar: "خط", pron: "kh a t." },
+    { en: "lipstick", ar: "حمير", pron: "7 i m a y r" },
+    { en: "lipstick", ar: "روج", pron: "r oo j" },
+    { en: "list", ar: "ليستا", pron: "l ii s t a" },
+    { en: "list", ar: "قائمة", pron: "q aa 2 i m a" },
+    { en: "listen", ar: "اتصنت", pron: "2 i t s. a n n a t" },
+    { en: "listen", ar: "سمع", pron: "s a m a 3" },
+    { en: "live", ar: "عاش", pron: "3 aa sh" },
+    { en: "lobby", ar: "بهو", pron: "b a h u" },
+    { en: "local", ar: "محلي", pron: "m a 7 a l l i" },
+    { en: "lock", ar: "سد", pron: "s i d" },
+    { en: "lock", ar: "سكر", pron: "s a k k i r" },
+    { en: "long", ar: "طويل", pron: "t. a w ii l" },
+    { en: "look", ar: "تبهيتة", pron: "t a b h ii t a" },
+    { en: "look", ar: "بهت", pron: "b a 7 7 a t" },
+    { en: "look", ar: "شاف", pron: "sh aa f" },
+    { en: "look for", ar: "بحث", pron: "b a 7 i t" },
+    { en: "look for", ar: "شاف", pron: "sh aa f" },
+    { en: "lose", ar: "ريح", pron: "r a y y a 7" },
+    { en: "lunch", ar: "غداء", pron: "gh a d aa 2" },
+    { en: "machine", ar: "مكينة", pron: "m a k ii n a" },
+    { en: "magazine", ar: "مجلة", pron: "m a j a l l a" },
+    { en: "main", ar: "اساسي", pron: "2 a s aa s i" },
+    { en: "main", ar: "رئيسي", pron: "r a 2 ii s i" },
+    { en: "make", ar: "دار", pron: "d aa r" },
+    { en: "make", ar: "دير", pron: "d ii r" },
+    { en: "make a call", ar: "دار مكالمة", pron: "d aa r # m u k aa l a m a" },
+    { en: "make a call", ar: "كلم", pron: "k a l l a m" },
+    { en: "man", ar: "راجل", pron: "r aa j i l" },
+    { en: "man", ar: "شاب", pron: "sh a b" },
+    { en: "manager", ar: "مدير", pron: "m u d ii r" },
+    { en: "many , a lot", ar: "واجد", pron: "w aa j i d" },
+    { en: "map", ar: "خريطة", pron: "kh a r ii t. a" },
+    { en: "march", ar: "مارس", pron: "m aa r i s" },
+    { en: "market", ar: "سوق", pron: "s uu g" },
+    { en: "matter", ar: "امر", pron: "2 a m r" },
+    { en: "matter", ar: "حاجة", pron: "7 aa j a" },
+    { en: "matter", ar: "موضوع", pron: "m a w d. uu 3" },
+    { en: "may", ar: "مايو", pron: "m aa y o" },
+    { en: "may", ar: "شهر خمسة", pron: "sh a h r # kh a m s a" },
+    { en: "may I ... ? , can I ... ?", ar: "نقدر", pron: "n a g d a r" },
+    { en: "may I ... ? , can I ... ?", ar: "ممكن", pron: "m o m k i n" },
+    { en: "maybe", ar: "بلكي", pron: "b a l k i" },
+    { en: "maybe", ar: "ممكن", pron: "m u m k i n" },
+    { en: "maybe", ar: "يمكن", pron: "y i m k i n" },
+    { en: "maybe", ar: "بالك", pron: "b aa l a k" },
+    { en: "me", ar: "ي", pron: "y i" },
+    { en: "me", ar: "ني", pron: "n i" },
+    { en: "meal", ar: "اكلة", pron: "2 a k l a" },
+    { en: "meal", ar: "اكال", pron: "2 o k aa l" },
+    { en: "meal", ar: "وجبة", pron: "w a j b a" },
+    { en: "meal", ar: "طبخة", pron: "t. a b kh a" },
+    { en: "mean", ar: "كان يقصد", pron: "k aa n # y i q s. i d" },
+    { en: "meat", ar: "لحم", pron: "l a 7 a m" },
+    { en: "medical", ar: "طبي", pron: "t. i b b i" },
+    { en: "medicine", ar: "دواء", pron: "d a w aa 2" },
+    { en: "meet", ar: "تلاقى", pron: "t a l aa g a" },
+    { en: "meet", ar: "قابل", pron: "g aa b a l" },
+    { en: "meet", ar: "اجتمع", pron: "2 i j t i m a 3" },
+    { en: "meeting", ar: "مقابلة", pron: "m u q aa b a l a" },
+    { en: "meeting", ar: "لقاء", pron: "l i q aa 2" },
+    { en: "member", ar: "عضو", pron: "3 a d. w" },
+    { en: "menu", ar: "قائمة", pron: "q aa 2 i m a" },
+    { en: "menu", ar: "قائمة الطعام", pron: "q aa 2 i m a t # a l t. 3 aa m" },
+    { en: "menu", ar: "منيو", pron: "m e n y u" },
+    { en: "message", ar: "رسالة", pron: "r i s aa l a" },
+    { en: "meter", ar: "عداد", pron: "3 a d d aa d" },
+    { en: "meter", ar: "متر", pron: "m i t r" },
+    { en: "might , may", ar: "بلكي", pron: "b a l k i" },
+    { en: "might , may", ar: "ممكن", pron: "m o m k i n" },
+    { en: "mile", ar: "ميل", pron: "m ii l" },
+    { en: "milk", ar: "حليب", pron: "7 a l ii b" },
+    { en: "millionth", ar: "المليون", pron: "2 i l m i l y oo n" },
+    { en: "mine", ar: "بتاعي", pron: "b t aa 3 i" },
+    { en: "minute", ar: "دقيقة", pron: "d i g ii g a" },
+    { en: "miss", ar: "اخت", pron: "2 e kh e t" },
+    { en: "miss", ar: "ابلة", pron: "2 a b l a" },
+    { en: "miss", ar: "ست", pron: "s i t t" },
+    { en: "miss", ar: "مدام", pron: "m a d aa m" },
+    { en: "mistake", ar: "غلط", pron: "gh a l a t." },
+    { en: "moment", ar: "لحظة", pron: "l a 7 dh. a" },
+    { en: "moment", ar: "شوية", pron: "sh w a y y a" },
+    { en: "monday", ar: "الاثنين", pron: "2 a l 2 i th n a y n" },
+    { en: "money", ar: "فلوس", pron: "f l oo s" },
+    { en: "month", ar: "شهر", pron: "sh a h a r" },
+    { en: "more", ar: "اخرى", pron: "2 i kh r a" },
+    { en: "more ... than", ar: "اكثر ... من", pron: "2 a k t a r # m i n" },
+    { en: "morning , a.m.", ar: "صبح", pron: "s. u b i 7" },
+    { en: "most", ar: "اغلب", pron: "2 a gh l a b" },
+    { en: "most", ar: "الغالبية", pron: "2 a l gh aa l i b i y y a" },
+    { en: "most , more", ar: "اخرى", pron: "2 i kh r a" },
+    { en: "most , more", ar: "اكثر", pron: "2 a k t a r" },
+    { en: "mother", ar: "ام", pron: "2 u m. m." },
+    { en: "mother", ar: "امي", pron: "2 u m. m. i" },
+    { en: "mountain", ar: "جبل", pron: "j a b e l l" },
+    { en: "movie , film", ar: "فلم", pron: "f i l i m" },
+    { en: "movie theater", ar: "فيلم", pron: "s e n i m a" },
+    { en: "mr. , sir", ar: "سيد", pron: "s a y y i d" },
+    { en: "mr. , sir", ar: "ست", pron: "s i t t" },
+    { en: "mr. , sir", ar: "عمو", pron: "3 a m m o" },
+    { en: "mr. , sir", ar: "عمي", pron: "3 a m m i" },
+    { en: "mr. , sir", ar: "دكتور", pron: "d a k t oo r" },
+    { en: "mr. , sir", ar: "استاذ", pron: "2 e s t aa dh" },
+    { en: "ms. , maam", ar: "ابلة", pron: "2 a b. l a" },
+    { en: "ms. , maam", ar: "سيدة", pron: "s a y y i d a" },
+    { en: "ms. , maam", ar: "خالة", pron: "kh aa l a" },
+    { en: "ms. , maam", ar: "اخت", pron: "2 u kh e t" },
+    { en: "museum", ar: "متحف", pron: "m a t 7 a f" },
+    { en: "music", ar: "موسيقى", pron: "m uu s ii q a" },
+    { en: "must , should", ar: "مفروض", pron: "m a f r oo d." },
+    { en: "must , should", ar: "لازم", pron: "l aa z i m" },
+    { en: "must , should", ar: "لابد", pron: "l aa b i d" },
+    { en: "mustard", ar: "مستردة", pron: "m u s t a r d a" },
+    { en: "mustard", ar: "خردل", pron: "kh a r d a l" },
+    { en: "my", ar: "ي", pron: "y i" },
+    { en: "myself", ar: "نفسي", pron: "n a f s i" },
+    { en: "nail", ar: "ظفر", pron: "dh. i f r" },
+    { en: "name", ar: "اسم", pron: "2 a s m" },
+    { en: "natural", ar: "عادي", pron: "3 aa d i" },
+    { en: "natural", ar: "طبيعي", pron: "t. a b ii 3 i" },
+    { en: "near", ar: "قريب", pron: "g r a y i b" },
+    { en: "near , close", ar: "قريب", pron: "g a r ii b" },
+    { en: "nearest , nearer", ar: "اقرب", pron: "2 a g r a b" },
+    { en: "necessary", ar: "لازم", pron: "l aa z i m" },
+    { en: "necessary", ar: "ضروري", pron: "d. a r uu r i" },
+    { en: "need", ar: "كان محتاج", pron: "k aa n # m i 7 t aa j" },
+    { en: "never", ar: "مستحيل", pron: "m o s t a 7 ii l" },
+    { en: "never", ar: "ابدا", pron: "2 a b a d a n" },
+    { en: "new", ar: "جديد", pron: "j i d ii d" },
+    { en: "news", ar: "اخبار", pron: "2 a kh b aa r" },
+    { en: "newspaper", ar: "جريدة", pron: "j a r ii d a" },
+    { en: "next", ar: "جاي", pron: "j aa y" },
+    { en: "next", ar: "الجاي", pron: "2 a l j aa y" },
+    { en: "next", ar: "ثاني", pron: "t aa n i" },
+    { en: "nice", ar: "حلو", pron: "7 i l u" },
+    { en: "nice", ar: "كويس", pron: "k w a y y i s" },
+    { en: "nice", ar: "باهي", pron: "b aa h i" },
+    { en: "nice", ar: "لطيف", pron: "l a t. ii f" },
+    { en: "night", ar: "ليل", pron: "l a y l" },
+    { en: "nine", ar: "تسعة", pron: "t i s 3 a" },
+    { en: "nineteen", ar: "تسعتعش", pron: "t i s 3 a t. aa sh" },
+    { en: "nineteenth", ar: "التاسع عشر", pron: "2 i t t aa s i 3 # 3 a sh a r" },
+    { en: "ninetieth", ar: "التسعين", pron: "2 i t t i s 3 ii n" },
+    { en: "ninety", ar: "تسعين", pron: "t i s 3 ii n" },
+    { en: "ninth", ar: "التاسع", pron: "2 i t t aa s i 3" },
+    { en: "no", ar: "لأ", pron: "l a 2" },
+    { en: "not", ar: "مش", pron: "m i sh" },
+    { en: "note", ar: "جنيه", pron: "*" },
+    { en: "november", ar: "نوفمبر", pron: "n oo f e m b a r" },
+    { en: "now", ar: "توا", pron: "t a w w a" },
+    { en: "number", ar: "رقم", pron: "r a q i m" },
+    { en: "o'clock", ar: "الساعة", pron: "2 a s s aa 3 a" },
+    { en: "ocean", ar: "بحر", pron: "b a 7 a r" },
+    { en: "october", ar: "اكتوبر", pron: "2 u k t oo b a r" },
+    { en: "of", ar: "بتاع", pron: "2 i b t aa 3" },
+    { en: "of course", ar: "طبعا", pron: "t. a b 3 a n" },
+    { en: "of course", ar: "اكيد", pron: "2 a k ii d" },
+    { en: "office", ar: "مكتب", pron: "m a k t a b" },
+    { en: "oh!", ar: "آه", pron: "2 aa h" },
+    { en: "okay", ar: "باهي", pron: "b aa h i" },
+    { en: "old", ar: "قديم", pron: "g i d ii m" },
+    { en: "on", ar: "على", pron: "3 a l a" },
+    { en: "one", ar: "واحد", pron: "w aa 7 i d" },
+    { en: "one billion", ar: "بليون", pron: "b i l y oo n" },
+    { en: "one billion", ar: "مليار", pron: "m i l y aa r" },
+    { en: "one hundred", ar: "مية", pron: "m i y a t" },
+    { en: "one hundred thousand", ar: "مية الف", pron: "m ii y i t # 2 a l i f" },
+    { en: "one million", ar: "مليون", pron: "m i l y oo n" },
+    { en: "one thousand", ar: "الف", pron: "2 a l i f" },
+    { en: "onion", ar: "بصل", pron: "b s. a l" },
+    { en: "open", ar: "فتح", pron: "f a t a 7" },
+    { en: "open", ar: "حل", pron: "7 a l l" },
+    { en: "opera", ar: "أوبرا", pron: "2 uu b r a" },
+    { en: "operator", ar: "عامل التلفون", pron: "3 aa m i l #  i l t i l i f oo n" },
+    { en: "or", ar: "ولا", pron: "w a l a" },
+    { en: "or", ar: "او", pron: "2 a w" },
+    { en: "order", ar: "طلب", pron: "t. a l a b" },
+    { en: "other", ar: "آخر", pron: "2 aa kh a r" },
+    { en: "other", ar: "ثاني", pron: "t aa n i" },
+    { en: "our", ar: "بتاعنا", pron: "b t aa 3 n a" },
+    { en: "our", ar: "لنا", pron: "l i n n a" },
+    { en: "ours", ar: "نا", pron: "n a" },
+    { en: "ourselves", ar: "انفسنا", pron: "2 a n f u s n a" },
+    { en: "outside", ar: "برة", pron: "b a r r a" },
+    { en: "over", ar: "فوق", pron: "f oo g" },
+    { en: "over", ar: "اكثر من", pron: "2 a k t a r # m i n" },
+    { en: "oyster", ar: "بلح البحر", pron: "b a l a 7 # a l b a 7 a r" },
+    { en: "oyster", ar: "صدف البحر", pron: "s. a d a f # a l b a 7 a r" },
+    { en: "package", ar: "طرد", pron: "t. a r i d" },
+    { en: "pain , hurt", ar: "الم", pron: "2 a l a m" },
+    { en: "pain , hurt", ar: "وجع", pron: "w a j a 3" },
+    { en: "pair", ar: "اثنين", pron: "2 i t n e y n" },
+    { en: "pamphlet", ar: "كتيب", pron: "k u t a y y i b" },
+    { en: "paper", ar: "ورق", pron: "w a r a g" },
+    { en: "pardon , excuse me", ar: "عفوا", pron: "3 a f w a n" },
+    { en: "park", ar: "درس", pron: "d a r r a s s" },
+    { en: "part", ar: "جزء", pron: "j u z u 2" },
+    { en: "party", ar: "حفلة", pron: "7 a f l a" },
+    { en: "pass", ar: "مرر", pron: "m a r r a r" },
+    { en: "passenger", ar: "راكب", pron: "r aa k i b" },
+    { en: "passport", ar: "باسبور", pron: "b aa s b oo r" },
+    { en: "passport", ar: "جواز سفر", pron: "j a w aa z # s a f a r" },
+    { en: "pay", ar: "دفع", pron: "d e f a 3" },
+    { en: "pay", ar: "خلص", pron: "kh a l. l. a s." },
+    { en: "pay", ar: "سلك", pron: "s a l l a k" },
+    { en: "pen", ar: "قلم", pron: "g a l a m" },
+    { en: "pen", ar: "بنينة", pron: "b a n n ii n a" },
+    { en: "people", ar: "ناس", pron: "n aa s" },
+    { en: "pepper", ar: "فلفل اكحل", pron: "f i l f i l # 2 a k 7 a l" },
+    { en: "percent", ar: "في المية", pron: "f i # l m i y y a" },
+    { en: "perfume", ar: "كلونية", pron: "k a l oo n y a" },
+    { en: "perfume", ar: "بنة", pron: "b a n n a" },
+    { en: "person", ar: "حد", pron: "7 a d" },
+    { en: "person", ar: "شخص", pron: "sh a kh i s." },
+    { en: "person", ar: "ابن آدم", pron: "2 i b n # aa d i m" },
+    { en: "personal", ar: "خصوصي", pron: "kh s. uu s. i" },
+    { en: "personal", ar: "شخصي", pron: "sh a kh s. i" },
+    { en: "pharmacy", ar: "صيدلية", pron: "s. a y d a l i y y a" },
+    { en: "pharmacy", ar: "فرمشيا", pron: "f a r m a sh ii y y a" },
+    { en: "phone , telephone", ar: "تيليفون", pron: "t i l i f oo n" },
+    { en: "pickpocket", ar: "نشال", pron: "n a sh sh aa l" },
+    { en: "pickpocket", ar: "سراق", pron: "s a r r aa g" },
+    { en: "picture", ar: "صورة", pron: "s. uu r a" },
+    { en: "pizza", ar: "بيتزا", pron: "b ii t z a" },
+    { en: "place", ar: "مكان", pron: "m a k aa n" },
+    { en: "place", ar: "موقع", pron: "m a w q a 3" },
+    { en: "plan", ar: "تخطيط", pron: "t a kh t. ii t." },
+    { en: "plan", ar: "برنامج", pron: "b a r n aa m i j" },
+    { en: "plane", ar: "طيارة", pron: "t. a y y aa r a" },
+    { en: "plant", ar: "نبات", pron: "n a b aa t" },
+    { en: "plant", ar: "عشب", pron: "3 i sh b" },
+    { en: "plant", ar: "زرع", pron: "z a r a 3" },
+    { en: "plate", ar: "صونية", pron: "s. uu n ii y a" },
+    { en: "platform", ar: "رصيف", pron: "r a s. ii f" },
+    { en: "play", ar: "لعب", pron: "l a 3 a b" },
+    { en: "play", ar: "مسرحية", pron: "m a s r a 7 i y y a" },
+    { en: "please", ar: "من فضلك", pron: "m i n # f a d. l a k" },
+    { en: "please", ar: "لو سمحت", pron: "l a w # s a m a 7 t" },
+    { en: "plus , in addition to", ar: "زيادة", pron: "z ii y aa d a" },
+    { en: "plus , in addition to", ar: "زيد", pron: "z ii d" },
+    { en: "pocket", ar: "جيب", pron: "j a y b" },
+    { en: "point", ar: "نقطة", pron: "n i g t. a" },
+    { en: "police", ar: "بوليس", pron: "b uu l ii s" },
+    { en: "police", ar: "شرطة", pron: "sh u r t. a" },
+    { en: "popular", ar: "معروف", pron: "m a 3 r uu f" },
+    { en: "popular", ar: "مشهور", pron: "m a sh h uu r" },
+    { en: "porter", ar: "شيال", pron: "sh a y y aa l" },
+    { en: "porter", ar: "حمال", pron: "7 a m m aa l" },
+    { en: "possible", ar: "ممكن", pron: "m u m k i n" },
+    { en: "possible", ar: "يمكن", pron: "y i m k i n" },
+    { en: "post , mail", ar: "بريد", pron: "b a r ii d" },
+    { en: "pound", ar: "جنيه", pron: "j n a y h" },
+    { en: "prefer", ar: "فضل", pron: "f a d. d. i l" },
+    { en: "prescription", ar: "روشتة", pron: "r oo sh e t t a" },
+    { en: "press", ar: "زر", pron: "z. a r r" },
+    { en: "price , rate", ar: "سعر", pron: "s i 3 i r" },
+    { en: "price tag", ar: "بطاقة", pron: "b i t. aa q a" },
+    { en: "price tag", ar: "سعر", pron: "s i 3 i r" },
+    { en: "problem", ar: "مشكلة", pron: "m u sh k i l a" },
+    { en: "procedure", ar: "عملية", pron: "3 a m a l i y y a" },
+    { en: "procedure", ar: "طريقة", pron: "t. a r ii q a" },
+    { en: "product", ar: "منتج", pron: "m u n t a j" },
+    { en: "program", ar: "برنامج", pron: "b a r n aa m i j" },
+    { en: "project", ar: "مشروع", pron: "m a sh r uu 3" },
+    { en: "project", ar: "خطة", pron: "kh i t. t. a" },
+    { en: "pump", ar: "بمبة", pron: "b u m b a" },
+    { en: "pump", ar: "طرمبة", pron: "t. r u m b a" },
+    { en: "purchase", ar: "شرا", pron: "sh a r aa" },
+    { en: "put", ar: "حط", pron: "7 a t." },
+    { en: "quality", ar: "جودة", pron: "j a w d a" },
+    { en: "quarter", ar: "ربع", pron: "r u b i 3" },
+    { en: "question", ar: "سؤال", pron: "s u 2 aa l" },
+    { en: "quiet", ar: "هادي", pron: "h aa d i" },
+    { en: "quiet", ar: "ساكت", pron: "s aa k i t" },
+    { en: "rain", ar: "مطر", pron: "m a t. a r r" },
+    { en: "read", ar: "قرا", pron: "g a r a" },
+    { en: "ready", ar: "جاهز", pron: "j aa h i z" },
+    { en: "ready", ar: "واتي", pron: "w aa t i" },
+    { en: "really", ar: "صحيح", pron: "s. a 7 ii 7" },
+    { en: "really", ar: "معقولة", pron: "m a 3 q oo l a" },
+    { en: "reasonable", ar: "معقول", pron: "m a 3 q uu l" },
+    { en: "receipt", ar: "ايصال", pron: "2 ii s. aa l" },
+    { en: "receipt", ar: "وصل", pron: "w a s. i l" },
+    { en: "receipt", ar: "رصيد", pron: "r a s. ii d" },
+    { en: "recommend", ar: "وصى", pron: "w a s. s. a" },
+    { en: "reconfirm", ar: "تأكد", pron: "t 2 a k k a d" },
+    { en: "red", ar: "حمر", pron: "7 a m a r" },
+    { en: "registration", ar: "تسجيل", pron: "t a s j ii l" },
+    { en: "regular", ar: "عادي", pron: "3 aa d i" },
+    { en: "regular", ar: "طبيعي", pron: "t. a b ii 3 i" },
+    { en: "remember", ar: "تذكر", pron: "t a dh a k k a r" },
+    { en: "remember", ar: "تفكر", pron: "t a f a k k a r" },
+    { en: "rent", ar: "اجر", pron: "2 a j j a r" },
+    { en: "report", ar: "تقرير", pron: "t a q r ii r" },
+    { en: "reservation", ar: "حجز", pron: "7 a j i z" },
+    { en: "reserve", ar: "حجز", pron: "7 a j a z" },
+    { en: "rest", ar: "مزال", pron: "m a z aa l" },
+    { en: "rest", ar: "باقي", pron: "b aa g i" },
+    { en: "restaurant", ar: "مطعم", pron: "m a t. 3 a m" },
+    { en: "return", ar: "رجع", pron: "r a j a 3" },
+    { en: "return", ar: "رد", pron: "r a d" },
+    { en: "return", ar: "رجوع", pron: "r u j uu 3" },
+    { en: "return", ar: "مرواحة", pron: "m e r w aa 7 a" },
+    { en: "return", ar: "ردة", pron: "r a d d a" },
+    { en: "return", ar: "رجعة", pron: "r a j 3 a" },
+    { en: "return , come back", ar: "روح", pron: "r a w w a 7" },
+    { en: "return , come back", ar: "رد", pron: "r a d" },
+    { en: "return , come back", ar: "عاود", pron: "3 aa w i d" },
+    { en: "return , come back", ar: "رجع", pron: "r a j a 3" },
+    { en: "rice", ar: "رز", pron: "r u z" },
+    { en: "ride", ar: "ركب", pron: "r a k a b" },
+    { en: "right", ar: "صحيح", pron: "s. a 7 ii 7" },
+    { en: "right", ar: "صح", pron: "s. a 7" },
+    { en: "right", ar: "باهي", pron: "b aa h i" },
+    { en: "right", ar: "يمين", pron: "y a m ii n" },
+    { en: "right away", ar: "توا", pron: "t a w w a" },
+    { en: "right away", ar: "سقد", pron: "s a g g i d" },
+    { en: "right away", ar: "بسرعة", pron: "2 e b s u r 3 a" },
+    { en: "ring", ar: "خوصة", pron: "kh oo s. a" },
+    { en: "ring", ar: "خاتم", pron: "kh aa t i m" },
+    { en: "ring", ar: "دبلة", pron: "d i b l a" },
+    { en: "river", ar: "نهر", pron: "n a h r" },
+    { en: "room", ar: "دار", pron: "d aa r" },
+    { en: "row", ar: "صف", pron: "s. a f" },
+    { en: "row", ar: "طابور", pron: "t. aa b uu r" },
+    { en: "run out , end", ar: "كمل", pron: "k a m m a l" },
+    { en: "salad", ar: "سلاطة", pron: "s l aa t. a" },
+    { en: "sale", ar: "بيع", pron: "b a y 3" },
+    { en: "salt", ar: "ملح", pron: "m i l i 7" },
+    { en: "same", ar: "زي", pron: "z a y" },
+    { en: "same", ar: "نفس", pron: "n a f s" },
+    { en: "same", ar: "كيف", pron: "k a y f" },
+    { en: "saturday", ar: "السبت", pron: "2 e s s a b i t" },
+    { en: "sauce", ar: "صلصة", pron: "s. a l s. a" },
+    { en: "sauce", ar: "سوص", pron: "s oo s." },
+    { en: "sauce", ar: "مرق", pron: "m a r a g" },
+    { en: "say", ar: "قال", pron: "g aa l" },
+    { en: "school", ar: "مدرسة", pron: "m a d i r s a" },
+    { en: "sea", ar: "بحر", pron: "b a 7 a r" },
+    { en: "season", ar: "موسم", pron: "m uu s i m" },
+    { en: "seat", ar: "مكان", pron: "m a k aa n" },
+    { en: "seat", ar: "كرسي", pron: "k u r s i" },
+    { en: "second", ar: "الثاني", pron: "2 i t t aa n i" },
+    { en: "see", ar: "بهت", pron: "b a h h a t" },
+    { en: "see", ar: "شاف", pron: "sh aa f" },
+    { en: "see", ar: "بحت", pron: "b a 7 7 a t" },
+    { en: "seeing", ar: "تبحيت", pron: "t a b 7 ii t" },
+    { en: "seeing", ar: "تبهيت", pron: "t a b h ii t" },
+    { en: "seeing", ar: "شوفة", pron: "sh o w f a" },
+    { en: "seem", ar: "كان شكل", pron: "k aa n # sh a k l" },
+    { en: "seem", ar: "بدا", pron: "b a d a" },
+    { en: "seem", ar: "كان باين", pron: "k aa n # b aa y i n" },
+    { en: "select , pick", ar: "اختار", pron: "2 a kh t aa r" },
+    { en: "select , pick", ar: "نقى", pron: "n a g g a" },
+    { en: "sell", ar: "باع", pron: "b aa 3" },
+    { en: "send", ar: "دز", pron: "d a z" },
+    { en: "send", ar: "بعث", pron: "b a 3 a t" },
+    { en: "sending", ar: "دز", pron: "d a z z" },
+    { en: "sending", ar: "ارسال", pron: "2 i r s aa l" },
+    { en: "sending", ar: "بعث", pron: "b a 3 t" },
+    { en: "september", ar: "سبتمبر", pron: "s i b t a m b a r" },
+    { en: "serious", ar: "مهم", pron: "m u h i m" },
+    { en: "serve", ar: "قدم", pron: "g a d d a m" },
+    { en: "service", ar: "خدمة", pron: "kh i d m a" },
+    { en: "service", ar: "مساعدة", pron: "m u s aa 3 a d a" },
+    { en: "seven", ar: "سبعة", pron: "s a b 3 a" },
+    { en: "seven", ar: "سبع", pron: "s a b e 3" },
+    { en: "seventeen", ar: "سبعتعش", pron: "s a b a 3 t. aa sh" },
+    { en: "seventeenth", ar: "السابع عشر", pron: "2 i s s aa b i 3 # 3 a sh a r" },
+    { en: "seventh", ar: "السابع", pron: "2 i s s aa b i 3" },
+    { en: "seventieth", ar: "السابع", pron: "2 i s s a b 3 ii n" },
+    { en: "seventy", ar: "سبعين", pron: "s a b 3 ii n" },
+    { en: "severe", ar: "شديد", pron: "sh i d ii d" },
+    { en: "shape", ar: "هيئة", pron: "h a y 2 a" },
+    { en: "shape", ar: "شكل", pron: "sh a k i l" },
+    { en: "shape", ar: "فورمة", pron: "f o r m a" },
+    { en: "she , it", ar: "هي", pron: "h ii" },
+    { en: "shelf", ar: "رف", pron: "r a f f" },
+    { en: "ship", ar: "باخرة", pron: "b aa kh i r a" },
+    { en: "ship", ar: "سفينة", pron: "s a f ii n a" },
+    { en: "shirt", ar: "سورية", pron: "s oo r ii y a" },
+    { en: "shirt", ar: "بلوزة", pron: "b l uu z a" },
+    { en: "shoe", ar: "كاويش", pron: "k aa w ii sh" },
+    { en: "shoe", ar: "كندرة", pron: "k i n d a r a" },
+    { en: "shoe", ar: "سبيدرو", pron: "s b ee d r u" },
+    { en: "shoot", ar: "اطلق", pron: "2 a t. l a g" },
+    { en: "shoot", ar: "طخ", pron: "t. a kh" },
+    { en: "shopping", ar: "تسوق", pron: "t a s a w w u g" },
+    { en: "short", ar: "قصير", pron: "g s. a y i r" },
+    { en: "shoulder", ar: "كتف", pron: "k a t f" },
+    { en: "show", ar: "عرض", pron: "3 a r d." },
+    { en: "show me", ar: "وريني", pron: "w a r r ii n i" },
+    { en: "shower", ar: "حمام", pron: "b aa n y u" },
+    { en: "shrimp", ar: "قمبري", pron: "g a m b a r i" },
+    { en: "sick", ar: "مريض", pron: "m a r ii d." },
+    { en: "side", ar: "جيهة", pron: "j ii h a" },
+    { en: "side", ar: "جنب", pron: "j a n i b" },
+    { en: "side", ar: "جانب", pron: "j aa n i b" },
+    { en: "sign", ar: "علامة", pron: "3 a l aa m a" },
+    { en: "sign", ar: "يافطة", pron: "y aa f t. a" },
+    { en: "sign", ar: "وقع", pron: "w a q q a 3" },
+    { en: "signal", ar: "اشارة", pron: "2 i sh aa r a" },
+    { en: "signal", ar: "سيمافرو", pron: "s ii m aa f r o" },
+    { en: "simple", ar: "بسيط", pron: "b a s ii t." },
+    { en: "simple", ar: "ساهل", pron: "s aa h i l" },
+    { en: "since , ago", ar: "من", pron: "m i n" },
+    { en: "single", ar: "عازب", pron: "3 aa z i b" },
+    { en: "single", ar: "واحد", pron: "w aa 7 i d" },
+    { en: "single", ar: "فردي", pron: "f a r d i" },
+    { en: "sister", ar: "شقيقة", pron: "sh a g ee g a" },
+    { en: "sister", ar: "اخت", pron: "2 u kh i t" },
+    { en: "sit", ar: "قمعز", pron: "g a m 3 i z" },
+    { en: "site", ar: "موقع", pron: "m a w q i 3" },
+    { en: "site", ar: "مكان", pron: "m a k aa n" },
+    { en: "six", ar: "ستة", pron: "s i t t a" },
+    { en: "sixteen", ar: "ستتعش", pron: "s i t t. aa sh" },
+    { en: "sixteenth", ar: "السادس عشر", pron: "2 i s s aa d i s # 3 a sh a r" },
+    { en: "sixth", ar: "السادس", pron: "2 i s s aa d i s" },
+    { en: "sixtieth", ar: "الستين", pron: "2 i s s i t t ii n" },
+    { en: "sixty", ar: "ستين", pron: "s i t t ii n" },
+    { en: "size", ar: "قياس", pron: "g i y aa s" },
+    { en: "size", ar: "حجم", pron: "7 a j m" },
+    { en: "size", ar: "مقاس", pron: "m a q aa s" },
+    { en: "ski", ar: "تزلج", pron: "t a z a l l u j" },
+    { en: "ski", ar: "سكي", pron: "s k i" },
+    { en: "skin", ar: "قشرة", pron: "g i sh r a" },
+    { en: "skin", ar: "بشرة", pron: "b i sh r a" },
+    { en: "skin", ar: "جلد", pron: "j i l d" },
+    { en: "sleep", ar: "رقد", pron: "r e g a d" },
+    { en: "sleep", ar: "نوم", pron: "n oo m" },
+    { en: "sleep", ar: "رقاد", pron: "2 i r g aa d" },
+    { en: "sleep", ar: "رقدة", pron: "r i g d a" },
+    { en: "slice", ar: "طرف", pron: "t. a r f" },
+    { en: "slice", ar: "قطعة", pron: "g i t. 3 a" },
+    { en: "slope", ar: "دردوحة", pron: "d a r d uu 7 a" },
+    { en: "small , little", ar: "صغير", pron: "s. gh a y y i r" },
+    { en: "smallest , smaller", ar: "اصغر", pron: "2 a s. gh a r" },
+    { en: "smoking", ar: "دخان", pron: "d e kh kh aa n" },
+    { en: "soap", ar: "صابون", pron: "s. aa b oo n" },
+    { en: "some", ar: "شوية", pron: "sh w a y y a" },
+    { en: "someone", ar: "حد", pron: "7 a d" },
+    { en: "someone", ar: "واحد", pron: "w aa 7 i d" },
+    { en: "something , thing", ar: "حاجة", pron: "7 aa j a" },
+    { en: "son", ar: "عيل", pron: "3 a y y i l" },
+    { en: "son", ar: "وليد", pron: "w u l a y d" },
+    { en: "son", ar: "ولد", pron: "w a l a d" },
+    { en: "soon", ar: "قريب", pron: "g i r ii b" },
+    { en: "sorry", ar: "آسف", pron: "2 aa s i f" },
+    { en: "soup", ar: "شربة", pron: "sh a r b a" },
+    { en: "soup", ar: "حساء", pron: "7 a s aa 2" },
+    { en: "souvenir", ar: "تحفة قديمة", pron: "t o 7 f a # g a d ii m a" },
+    { en: "speak , talk", ar: "هدرز", pron: "h a d r a z" },
+    { en: "speak , talk", ar: "دوى", pron: "d u w a" },
+    { en: "special", ar: "خاص", pron: "kh aa s." },
+    { en: "spend", ar: "عدى", pron: "3 a d d a" },
+    { en: "spend", ar: "قضى", pron: "q a d. d. a" },
+    { en: "spoon", ar: "كشيك", pron: "k a sh ii k" },
+    { en: "sport", ar: "رياضة", pron: "r i y aa d. a" },
+    { en: "spring", ar: "ربيع", pron: "r a b ii 3" },
+    { en: "stair", ar: "دروج", pron: "d r uu j" },
+    { en: "stamp", ar: "ختم", pron: "kh a t m" },
+    { en: "stamp", ar: "طابع", pron: "t. aa b i 3" },
+    { en: "start", ar: "بدا", pron: "b e d aa" },
+    { en: "station", ar: "محطة", pron: "m a 7 a t. t. a" },
+    { en: "stay", ar: "قعدة", pron: "g e 3 d a" },
+    { en: "stay", ar: "قعد", pron: "g a 3 a d" },
+    { en: "stay , remain", ar: "قعد", pron: "g a 3 a d" },
+    { en: "steak", ar: "ستيك", pron: "s t ee k" },
+    { en: "steal", ar: "نهب", pron: "n a h a b" },
+    { en: "steal", ar: "سرق", pron: "s a r a g" },
+    { en: "still , yet", ar: "مازال", pron: "m a z aa l" },
+    { en: "stomach", ar: "بطن", pron: "b a t. i n" },
+    { en: "stomach", ar: "معدة", pron: "m i 3 d a" },
+    { en: "stomach", ar: "كرشة", pron: "k a r sh a" },
+    { en: "stop", ar: "موقف", pron: "m a w q e f" },
+    { en: "stop", ar: "محطة", pron: "m a 7 a t. t. a" },
+    { en: "stop", ar: "بطل", pron: "b a t. i l" },
+    { en: "stop", ar: "وقف", pron: "w a g i f" },
+    { en: "store , shop", ar: "دكان", pron: "d u k k aa n" },
+    { en: "story", ar: "قصة", pron: "q i s. s. a" },
+    { en: "street", ar: "شارع", pron: "sh aa r i 3" },
+    { en: "street", ar: "زنقة", pron: "z a n g a" },
+    { en: "student", ar: "طالب", pron: "t. aa l i b" },
+    { en: "style", ar: "موضة", pron: "m o w d. a" },
+    { en: "style", ar: "موديل", pron: "m uu d ee l" },
+    { en: "subway", ar: "مترو", pron: "m a t r u" },
+    { en: "subway", ar: "قطار", pron: "g i t. aa r" },
+    { en: "such", ar: "كيف", pron: "k a y f" },
+    { en: "such", ar: "زي", pron: "z a y" },
+    { en: "suffer", ar: "عانى", pron: "3 aa n a" },
+    { en: "suffer", ar: "تعذب", pron: "t a 3 a dh dh a b" },
+    { en: "sugar", ar: "سكر", pron: "s u k i r" },
+    { en: "suggest", ar: "اقترح", pron: "2 i q t i r a 7" },
+    { en: "suggest", ar: "طرح", pron: "t. a r a 7" },
+    { en: "suggestion", ar: "اقتراح", pron: "2 i q t i r aa 7" },
+    { en: "suggestion", ar: "رأي", pron: "r a 2 y" },
+    { en: "suitable", ar: "معقول", pron: "m a 3 q uu l" },
+    { en: "suitable", ar: "مناسب", pron: "m o n aa s i b" },
+    { en: "suitcase", ar: "شنطة", pron: "sh a n t. a" },
+    { en: "summer", ar: "صيف", pron: "s. ee f" },
+    { en: "sunday", ar: "الاحد", pron: "2 a l 2 a 7 a d" },
+    { en: "sure", ar: "متأكد", pron: "m i t 2 a k k i d" },
+    { en: "sure", ar: "واثق", pron: "w aa th i q" },
+    { en: "system", ar: "منهج", pron: "m a n h a j" },
+    { en: "system", ar: "نظام", pron: "n i dh. aa m" },
+    { en: "table", ar: "طاولة", pron: "t. aa w l a" },
+    { en: "take", ar: "خذا", pron: "kh a dh. a" },
+    { en: "take , last", ar: "خذا", pron: "kh a dh. aa" },
+    { en: "take care", ar: "خذا باله", pron: "kh a dh a # b aa l a" },
+    { en: "take care", ar: "عانى", pron: "3 aa n a" },
+    { en: "take care", ar: "اهتم", pron: "2 e h t a m" },
+    { en: "take care", ar: "انتبه", pron: "2 i n t a b i h" },
+    { en: "take off", ar: "حول", pron: "7 a w w a l" },
+    { en: "take off", ar: "نقص", pron: "n a g g a s." },
+    { en: "tax", ar: "ضريبة", pron: "d. a r ii b a" },
+    { en: "taxi", ar: "تاكسي", pron: "t aa k s i" },
+    { en: "taxi stand", ar: "موقف تاكسي", pron: "m a w q a f # t aa k s i" },
+    { en: "tea", ar: "شاهي", pron: "sh aa h i" },
+    { en: "telegram", ar: "برقية", pron: "b a r q i y y a" },
+    { en: "tell", ar: "قول", pron: "g oo l" },
+    { en: "tell", ar: "قال", pron: "g aa l" },
+    { en: "temperature", ar: "حرارة", pron: "7 a r aa r a" },
+    { en: "ten", ar: "عشرة", pron: "3 a sh r a" },
+    { en: "ten thousand", ar: "عشر الاف", pron: "3 a sh i r # 2 a l aa f" },
+    { en: "ten thousandth", ar: "العشر الاف", pron: "2 i l 3 a sh r # a l aa f" },
+    { en: "tennis", ar: "تنيس", pron: "t a n ii s" },
+    { en: "tenth", ar: "العاشر", pron: "2 i l 3 aa sh i r" },
+    { en: "thank", ar: "شكر", pron: "sh a k a r" },
+    { en: "thanks", ar: "شكرا", pron: "sh u k r a n" },
+    { en: "that", ar: "هذك", pron: "h a dh a k" },
+    { en: "the", ar: "ال", pron: "2 i l" },
+    { en: "theater", ar: "مسرح", pron: "m a s r a 7" },
+    { en: "theft", ar: "سرقة", pron: "s i r g a" },
+    { en: "their", ar: "هم", pron: "h u m" },
+    { en: "theirs", ar: "لهم", pron: "l a h u m" },
+    { en: "them", ar: "هم", pron: "h u m" },
+    { en: "themselves", ar: "انفسهن", pron: "2 a n f u s h i n" },
+    { en: "themselves", ar: "نفسهم", pron: "n a f i s h u m" },
+    { en: "then", ar: "بعدين", pron: "b a 3 d a y n" },
+    { en: "then", ar: "ف", pron: "f a" },
+    { en: "then , so", ar: "بعدين", pron: "b a 3 d a y n" },
+    { en: "then , so", ar: "امالا", pron: "2 i m aa l a" },
+    { en: "there", ar: "غادي", pron: "gh aa d i" },
+    { en: "there is ...", ar: "فيه", pron: "f ii h" },
+    { en: "there is not ...", ar: "ما فيهش", pron: "m aa f ii sh" },
+    { en: "these", ar: "هذين", pron: "h a dh a y n" },
+    { en: "these two", ar: "هذين", pron: "h a dh ee n" },
+    { en: "they", ar: "هم", pron: "h u m" },
+    { en: "they", ar: "هم", pron: "h u m" },
+    { en: "they", ar: "هنا", pron: "h i n n a" },
+    { en: "think", ar: "اعتقد", pron: "2 a 3 t a q a d" },
+    { en: "think", ar: "ظن", pron: "dh. a n" },
+    { en: "think", ar: "خمم", pron: "kh a m m a m" },
+    { en: "think", ar: "فكر", pron: "f a k k i r" },
+    { en: "third", ar: "الثالث", pron: "2 i t t aa l i t" },
+    { en: "thirteen", ar: "ثلاثتعش", pron: "t a l a t. t. aa sh" },
+    { en: "thirteenth", ar: "الثالث عشر", pron: "2 i t t aa l i t # 3 a sh a r" },
+    { en: "thirtieth", ar: "الثلاثين", pron: "2 i th th a l aa th ii n" },
+    { en: "thirty", ar: "ثلاثين", pron: "t a l aa t ii n" },
+    { en: "this", ar: "هذا", pron: "h a dh a" },
+    { en: "this", ar: "هذي", pron: "h a dh ii" },
+    { en: "those", ar: "هذكنا", pron: "h a dh i k i n n a" },
+    { en: "thousandth", ar: "الالف", pron: "2 i l 2 a l i f" },
+    { en: "three", ar: "ثلاثة", pron: "t a l aa t a" },
+    { en: "thursday", ar: "الخميس", pron: "2 a l kh a m ii s" },
+    { en: "ticket", ar: "تكت", pron: "t i k i t" },
+    { en: "ticket", ar: "تذكرة", pron: "t a dh k i r a" },
+    { en: "ticket", ar: "بطاقة", pron: "b i t. aa q a" },
+    { en: "tie", ar: "قرواطة", pron: "g i r w aa t. a" },
+    { en: "tight", ar: "ضيق", pron: "d. a y y i q" },
+    { en: "till , until", ar: "لعند", pron: "l a 3 i n d" },
+    { en: "time", ar: "مرة", pron: "m a r r a" },
+    { en: "time", ar: "وقت", pron: "w a g i t" },
+    { en: "time", ar: "ساعة", pron: "s aa 3 a" },
+    { en: "timetable", ar: "جدول", pron: "j a d w a l" },
+    { en: "tip", ar: "بقشيش", pron: "b a q sh ii sh" },
+    { en: "tire", ar: "عجلة", pron: "3 i j l a" },
+    { en: "to", ar: "ل", pron: "l a" },
+    { en: "today", ar: "اليوم", pron: "2 i l y a w m" },
+    { en: "together", ar: "مع بعض", pron: "m a 3 a # b a 3 a d." },
+    { en: "toilet", ar: "بيت الراحة", pron: "b a y t # a l r aa 7 a" },
+    { en: "toilet", ar: "مقعد", pron: "m a g 3 a d" },
+    { en: "toilet", ar: "حمام", pron: "7 a m m aa m" },
+    { en: "toilet", ar: "كنيف", pron: "k i n ii f" },
+    { en: "tomato", ar: "طماطم", pron: "t. m aa t i m" },
+    { en: "tomorrow", ar: "بكرة", pron: "b u k r a" },
+    { en: "tonight", ar: "الليلة", pron: "2 a l l a y l a" },
+    { en: "too , also", ar: "حتى", pron: "7 a t t a" },
+    { en: "too much", ar: "واجد بكل", pron: "w aa j i d # b i k i l" },
+    { en: "tooth", ar: "سن", pron: "s i n" },
+    { en: "tour", ar: "لفة", pron: "l a f f a" },
+    { en: "tour", ar: "دهورة", pron: "d a h w a r a" },
+    { en: "tour", ar: "برمة", pron: "b a r m a" },
+    { en: "tourism", ar: "زيارة معالم المدينة", pron: "z i y aa r i t # m a 3 aa l i m # a l m a d ii n a" },
+    { en: "tourist , touristic", ar: "سياحي", pron: "s i y aa 7 i" },
+    { en: "toward", ar: "جيهة", pron: "j ii h a" },
+    { en: "towel", ar: "منشف", pron: "m a n sh a f" },
+    { en: "toy", ar: "لعبة", pron: "l i 3 b a" },
+    { en: "track", ar: "ممر", pron: "m a m a r r" },
+    { en: "track", ar: "طريق", pron: "t. a r ii g" },
+    { en: "train", ar: "قطار", pron: "g i t. aa r" },
+    { en: "travel", ar: "سافر", pron: "s aa f i r" },
+    { en: "traveler check", ar: "شيك سياحي", pron: "sh e y k # s i y y aa 7 i" },
+    { en: "trip", ar: "سفرة", pron: "s a f r a" },
+    { en: "trip", ar: "رحلة", pron: "r i 7 l a" },
+    { en: "true", ar: "صح", pron: "s. a 7" },
+    { en: "true", ar: "صحيح", pron: "s. a 7 ii 7" },
+    { en: "true", ar: "مظبوط", pron: "m a z. b. uu t." },
+    { en: "try", ar: "حاول", pron: "7 aa w a l" },
+    { en: "try", ar: "جرب", pron: "j a r r a b" },
+    { en: "tuesday", ar: "الثلاثاء", pron: "2 a l t a l aa t" },
+    { en: "turn", ar: "برم", pron: "b a r i m" },
+    { en: "tv", ar: "تِلْفِزيُون", pron: "t e l e f i z y oo n" },
+    { en: "twelfth", ar: "الثنعش", pron: "2 i t t i n. aa sh" },
+    { en: "twelve", ar: "اثنعشر", pron: "2 e t. n aa sh e r" },
+    { en: "twelve", ar: "اثنعش", pron: "2 a t n aa sh" },
+    { en: "twentieth", ar: "العشرين", pron: "2 i l 3 i sh r ii n" },
+    { en: "twenty", ar: "عشرين", pron: "3 i sh r ii n" },
+    { en: "twenty-eight", ar: "ثمانية وعشرين", pron: "t a m aa n y a # w a 3 i sh r ii n" },
+    { en: "twenty-eighth", ar: "الثامن وعشرين", pron: "2 i t t aa m i n # w 3 i sh r ii n" },
+    { en: "twenty-fifth", ar: "الخامس والعشرين", pron: "2 a l kh aa m i s # w a l 3 i sh r ii n" },
+    { en: "twenty-first", ar: "الحادي وعشرين", pron: "2 i l 7 aa d i # w 3 i sh r ii n" },
+    { en: "twenty-five", ar: "خمس وعشرين", pron: "kh a m s a # w a 3 i sh r ii n" },
+    { en: "twenty-four", ar: "اربعة وعشرين", pron: "2 a r b a 3 a # w 3 i sh r ii n" },
+    { en: "twenty-fourth", ar: "الرابع وعشرين", pron: "2 i r r aa b i 3 # w 3 i sh r ii n" },
+    { en: "twenty-nine", ar: "تسعة وعشرين", pron: "t i s 3 a # w a 3 i sh r ii n" },
+    { en: "twenty-ninth", ar: "التاسع وعشرين", pron: "2 i t t aa s i 3 # w 3 i sh r ii n" },
+    { en: "twenty-one", ar: "واحد وعشرين", pron: "w aa 7 i d # w a 3 i sh r ii n" },
+    { en: "twenty-second", ar: "الثاني وعشرين", pron: "2 i t t aa n i # w 3 i sh r ii n" },
+    { en: "twenty-seven", ar: "سبعة وعشرين", pron: "s a b 3 a # w a 3 i sh r ii n" },
+    { en: "twenty-seventh", ar: "السابع وعشرين", pron: "2 i s s aa b i 3 # w 3 i sh r ii n" },
+    { en: "twenty-six", ar: "ستة وعشرين", pron: "s i t t a # w a # 3 i sh r ii n" },
+    { en: "twenty-sixth", ar: "السادس وعشرين", pron: "2 i s s aa d i s # w 3 i sh r ii n" },
+    { en: "twenty-third", ar: "الثالث وعشرين", pron: "2 i t t aa l i t # w 3 i sh r ii n" },
+    { en: "twenty-three", ar: "ثلاثة وعشرين", pron: "t a l aa t a # w a 3 i sh r ii n" },
+    { en: "twenty-two", ar: "اثنين وعشرين", pron: "2 i th n a y n # w a 3 i sh r ii n" },
+    { en: "two", ar: "اثنين", pron: "2 i th n a y n" },
+    { en: "uh!", ar: "آه", pron: "2 aa h" },
+    { en: "under", ar: "تحت", pron: "t i 7 t" },
+    { en: "understand", ar: "فهم", pron: "f a h a m" },
+    { en: "university", ar: "جامعة", pron: "j aa m i 3 a" },
+    { en: "us", ar: "نا", pron: "n a" },
+    { en: "use", ar: "استعمال", pron: "2 s t i 3 m aa l" },
+    { en: "use", ar: "استخدم", pron: "2 i s t a kh d a m" },
+    { en: "vacation", ar: "عطلة", pron: "3 u t. l a" },
+    { en: "vacation", ar: "اجازة", pron: "2 i j aa z a" },
+    { en: "value", ar: "قيمة", pron: "q ii m a" },
+    { en: "vegetable", ar: "خضروات", pron: "kh i d. r a w aa t" },
+    { en: "vegetable", ar: "خضرة", pron: "kh i d. r a" },
+    { en: "vegetarian", ar: "نباتي", pron: "n a b aa t i" },
+    { en: "very", ar: "بكل", pron: "b i k k i l" },
+    { en: "view", ar: "منظر", pron: "m a n dh. a r" },
+    { en: "visa", ar: "تأشيرة", pron: "t a 2 sh ii r a" },
+    { en: "visa", ar: "فيزة", pron: "f ii z a" },
+    { en: "visit", ar: "مشية", pron: "m a sh y a" },
+    { en: "visit", ar: "زيارة", pron: "z i y aa r a" },
+    { en: "visit", ar: "زار", pron: "z aa r" },
+    { en: "vitamin", ar: "فيتامين", pron: "v ii t a m ii n" },
+    { en: "waist", ar: "خصر", pron: "kh a s. i r" },
+    { en: "wait", ar: "استنى", pron: "2 i s t a n n a" },
+    { en: "wake", ar: "نوض", pron: "n a w w a d." },
+    { en: "walk", ar: "مشى", pron: "m a sh a" },
+    { en: "wallet", ar: "تزدان", pron: "t i z d aa n" },
+    { en: "want , would like", ar: "كان يبي", pron: "k aa n # y i b b i" },
+    { en: "watch", ar: "ساعة", pron: "s aa 3 a" },
+    { en: "watch", ar: "شاف", pron: "sh aa f" },
+    { en: "watch", ar: "شاهد", pron: "sh aa h a d" },
+    { en: "watch", ar: "تابع", pron: "t a b b a 3" },
+    { en: "water", ar: "مية", pron: "m. a y y a" },
+    { en: "way", ar: "طريق", pron: "t. a r ii g" },
+    { en: "we", ar: "نحنا", pron: "n i 7 n a" },
+    { en: "wear", ar: "لبس", pron: "l e b a s" },
+    { en: "weather", ar: "جو", pron: "j a w" },
+    { en: "wednesday", ar: "الاربعا", pron: "2 a l 2 a r b 3 a" },
+    { en: "wednesday", ar: "الاربحا", pron: "2 a l 2 a r b 7 a" },
+    { en: "week", ar: "اسبوع", pron: "2 i s b uu 3" },
+    { en: "weekend", ar: "ويكاند", pron: "w ii k 2 e n d" },
+    { en: "welcome", ar: "السلام عليكم", pron: "2 a s s a l aa m u # 3 a l a y k u m" },
+    { en: "welcome", ar: "مرحبا", pron: "m a r 7 a b a" },
+    { en: "welcome", ar: "مرحبتين", pron: "m a r 7 a b t a y n" },
+    { en: "welcome", ar: "اهلين", pron: "2 a h l ii n" },
+    { en: "welcome", ar: "اهلا", pron: "2 a h l a n" },
+    { en: "well", ar: "باهي", pron: "b aa h i" },
+    { en: "well", ar: "ممتاز", pron: "m u m t aa z" },
+    { en: "well", ar: "كويس", pron: "k w a y i s" },
+    { en: "well", ar: "تمام", pron: "t a m aa m" },
+    { en: "what", ar: "شنو", pron: "sh i n u" },
+    { en: "what time", ar: "امتى", pron: "2 a m t a" },
+    { en: "what time", ar: "الساعة كم", pron: "2 a l s aa 3 a # k a m" },
+    { en: "when", ar: "امتى", pron: "2 a m t a" },
+    { en: "where", ar: "وين", pron: "w ee n" },
+    { en: "whether", ar: "كان ما", pron: "k aa n # m aa" },
+    { en: "which", ar: "اللي", pron: "2 i l l i" },
+    { en: "which", ar: "اي", pron: "2 a y" },
+    { en: "while", ar: "و", pron: "w a" },
+    { en: "white", ar: "ابيض", pron: "2 a b y a d." },
+    { en: "who", ar: "من", pron: "m a n" },
+    { en: "whom", ar: "ياللي", pron: "y a l l i" },
+    { en: "whom", ar: "اللي", pron: "2 i l l i" },
+    { en: "whom", ar: "من", pron: "m a n" },
+    { en: "why", ar: "ليش", pron: "l ii sh" },
+    { en: "wife", ar: "مرة", pron: "m a r a" },
+    { en: "wife", ar: "زوجة", pron: "z a w j a" },
+    { en: "wife", ar: "حرم", pron: "7 a r a m" },
+    { en: "will , shall", ar: "بش", pron: "b i sh" },
+    { en: "will , shall", ar: "ح", pron: "7 a" },
+    { en: "will not", ar: "مش", pron: "m i sh" },
+    { en: "window", ar: "روشن", pron: "r a w sh a n" },
+    { en: "wine", ar: "خمر", pron: "kh a m i r" },
+    { en: "with", ar: "مع", pron: "m a 3 a" },
+    { en: "with", ar: "و", pron: "w i" },
+    { en: "within", ar: "خلال", pron: "kh i l aa l" },
+    { en: "within", ar: "في", pron: "f ii" },
+    { en: "without", ar: "بدون", pron: "b i d oo n" },
+    { en: "without", ar: "من غير", pron: "m i n # gh a y r" },
+    { en: "woman", ar: "مرة", pron: "m a r a h" },
+    { en: "woman", ar: "ولية", pron: "w i l i y y a" },
+    { en: "wonder", ar: "عجب", pron: "3 a j a b" },
+    { en: "wonderful", ar: "روعة", pron: "r a w 3 a" },
+    { en: "wool", ar: "صوف", pron: "s. uu f" },
+    { en: "word", ar: "كلمة", pron: "k i l m a" },
+    { en: "work", ar: "خدم", pron: "kh a d a m" },
+    { en: "work", ar: "اشتغل", pron: "sh t a gh a l" },
+    { en: "work", ar: "عمل", pron: "3 a m a l" },
+    { en: "work", ar: "خدمة", pron: "kh i d m a" },
+    { en: "work", ar: "شغل", pron: "sh u gh i l" },
+    { en: "world", ar: "دنيا", pron: "d i n y a" },
+    { en: "world", ar: "عالم", pron: "3 aa l a m" },
+    { en: "worry", ar: "هم", pron: "h a m" },
+    { en: "worry", ar: "قلق", pron: "g l i g" },
+    { en: "wow", ar: "واو", pron: "w aa w" },
+    { en: "write", ar: "كتب", pron: "k a t a b" },
+    { en: "wrong", ar: "غلط", pron: "gh a l a t." },
+    { en: "year", ar: "عام", pron: "3 aa m" },
+    { en: "year", ar: "سنة", pron: "s a n a" },
+    { en: "yen", ar: "ين", pron: "y e n" },
+    { en: "yes , yeah", ar: "ايه", pron: "2 ii h" },
+    { en: "yes , yeah", ar: "نعم", pron: "n a 3 a m" },
+    { en: "yesterday", ar: "امس", pron: "2 a m s" },
+    { en: "yesterday", ar: "البارح", pron: "2 i l b aa r i 7" },
+    { en: "you", ar: "ك", pron: "k" },
+    { en: "you", ar: "انتي", pron: "2 i n t i" },
+    { en: "you", ar: "انت", pron: "2 i n t" },
+    { en: "you", ar: "انتم الاثنين", pron: "2 i n t u m # a l i th n ee n" },
+    { en: "you", ar: "كم", pron: "k u m" },
+    { en: "you", ar: "انتن", pron: "2 i n t a n" },
+    { en: "you", ar: "انتم", pron: "2 i n t u m" },
+    { en: "you are welcome", ar: "عفوا", pron: "3 a f w a n" },
+    { en: "your", ar: "ك", pron: "k" },
+    { en: "your", ar: "كم", pron: "k u m" },
+    { en: "yours", ar: "متاعكن", pron: "m t aa 3 k a n" },
+    { en: "yours", ar: "الكن", pron: "2 i l k a n" },
+    { en: "yours", ar: "متاعكم", pron: "m t aa 3 k a m" },
+    { en: "yours", ar: "الكم", pron: "2 i l k a m" },
+    { en: "yours", ar: "لكم", pron: "l a k u m" },
+    { en: "yours", ar: "لك", pron: "l i k" },
+    { en: "yourself", ar: "نفسك", pron: "n a f s i k" },
+    { en: "yourself", ar: "نفسكم", pron: "n a f i s k u m" },
+    { en: "yourself", ar: "انفسكم", pron: "2 a n f u s k u m" },
+    { en: "zero , o", ar: "صفر", pron: "s i f i r" },
+    { en: "zeroth", ar: "صفر", pron: "s. i f i r" },
+    { en: "zoo", ar: "بوسكو", pron: "b uu s k o" },
+    { en: "zoo", ar: "حديقة الحيوانات", pron: "7 a d ii q a t # a l 7 a y w a n aa t" },
+    ];
+
+    // Custom Fuzzy Search Implementation (no external dependencies)
+    function fuzzySearch(query, items) {
+        if (!query || !query.trim()) return [];
+        
+        const lowerQuery = query.toLowerCase().trim();
+        const queryWords = lowerQuery.split(/\s+/).filter(w => w.length > 0);
+        
+        return items.map(item => {
+            let score = 0;
+            let matched = false;
+            
+            // Search in English
+            const enLower = item.en.toLowerCase();
+            if (enLower === lowerQuery) {
+                score += 1000; // Exact match
+                matched = true;
+            } else if (enLower.startsWith(lowerQuery)) {
+                score += 500; // Starts with
+                matched = true;
+            } else if (enLower.includes(lowerQuery)) {
+                score += 200; // Contains
+                matched = true;
+            } else {
+                // Fuzzy match - check if all query words appear
+                const allWordsMatch = queryWords.every(qw => enLower.includes(qw));
+                if (allWordsMatch) {
+                    score += 100;
+                    matched = true;
+                }
+            }
+            
+            // Search in Arabic
+            if (item.ar.includes(query)) {
+                score += 300;
+                matched = true;
+            } else if (item.ar.includes(lowerQuery)) {
+                score += 150;
+                matched = true;
+            }
+            
+            // Search in pronunciation
+            const pronLower = item.pron.toLowerCase();
+            if (pronLower.includes(lowerQuery)) {
+                score += 100;
+                matched = true;
+            }
+            
+            return { item, score, matched };
+        })
+        .filter(result => result.matched)
+        .sort((a, b) => b.score - a.score)
+        .map(result => ({ item: result.item }));
+    }
+
+    const searchBar = document.getElementById('searchBar');
+    const resultsDiv = document.getElementById('results');
+    const countDiv = document.getElementById('count');
+    const clearBtn = document.getElementById('clearBtn');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // Dark Mode Functionality
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    }
+
+    function updateThemeIcon(theme) {
+        themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    themeToggle.addEventListener('click', toggleTheme);
+    initTheme();
+
+    // Clear Button Functionality
+    function updateClearButton() {
+        if (searchBar.value.trim()) {
+            clearBtn.classList.add('visible');
+        } else {
+            clearBtn.classList.remove('visible');
+        }
+    }
+
+    clearBtn.addEventListener('click', () => {
+        searchBar.value = '';
+        searchBar.focus();
+        updateClearButton();
+        countDiv.innerText = "Type to start searching...";
+        resultsDiv.innerHTML = "";
+    });
+
+    searchBar.addEventListener('input', updateClearButton);
+
+    // Search Highlighting Function
+    function highlightText(text, query) {
+        if (!query || !text) return text || '';
+        
+        try {
+            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return text.replace(regex, '<span class="highlight">$1</span>');
+        } catch (e) {
+            return text;
+        }
+    }
+
+    // Enhanced search with highlighting
+    function performSearch(query) {
+        if (!resultsDiv || !countDiv) {
+            console.error('Results elements not available');
+            return;
+        }
+
+        if (!query || !query.trim()) {
+            countDiv.innerText = "Type to start searching...";
+            resultsDiv.innerHTML = "";
+            return;
+        }
+
+        try {
+            const results = fuzzySearch(query, dictionary);
+            countDiv.innerText = `${results.length} words found`;
+            
+            resultsDiv.innerHTML = results.map(r => {
+                const enHighlighted = highlightText(r.item.en, query);
+                const arHighlighted = highlightText(r.item.ar, query);
+                const pronHighlighted = highlightText(r.item.pron, query);
+                
+                return `
+                    <div class="card">
+                        <div class="en-row">${enHighlighted}</div>
+                        <div class="ar-row">${arHighlighted}</div>
+                        <div class="pron-row">${pronHighlighted}</div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('Search error:', error);
+            countDiv.innerText = "Error performing search";
+            resultsDiv.innerHTML = "";
+        }
+    }
+
+    // Ensure DOM is ready before initializing
+    function initializeApp() {
+        // Verify elements exist
+        if (!searchBar || !resultsDiv || !countDiv) {
+            console.error('Required elements not found');
+            // Show error message
+            if (resultsDiv) {
+                resultsDiv.innerHTML = '<div style="background: #fee; padding: 15px; border-radius: 8px; color: #c00;"><strong>Error:</strong> Please open this file in Safari browser. Tap the share button (↑) in Files app and select "Open in Safari".</div>';
+            }
+            setTimeout(initializeApp, 100);
+            return;
+        }
+
+        // Initial message
+        countDiv.innerText = "Type to start searching...";
+
+        // Set up search event listener with multiple event types for compatibility
+        function handleSearch() {
+            const query = searchBar.value.trim();
+            updateClearButton();
+            performSearch(query);
+        }
+
+        searchBar.addEventListener('input', handleSearch);
+        searchBar.addEventListener('keyup', handleSearch);
+        searchBar.addEventListener('change', handleSearch);
+        
+        // Also handle paste events
+        searchBar.addEventListener('paste', () => {
+            setTimeout(handleSearch, 10);
+        });
+
+        // Ensure search bar is focusable and functional
+        searchBar.removeAttribute('readonly');
+        searchBar.removeAttribute('disabled');
+        searchBar.setAttribute('autocomplete', 'off');
+        
+        // Test if JavaScript is working
+        searchBar.style.borderColor = 'var(--primary)';
+        setTimeout(() => {
+            searchBar.style.borderColor = '';
+        }, 500);
+        
+        console.log('Dictionary initialized successfully');
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    } else {
+        // DOM already loaded
+        setTimeout(initializeApp, 0);
+    }
+
+</script>
+</body>
+</html>
